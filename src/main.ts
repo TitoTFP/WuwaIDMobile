@@ -5,6 +5,7 @@ import {
   UID_MAX_LENGTH,
   accessReadiness,
   readiness,
+  uidTextError,
   initialDashboard,
   loadCheck,
   type AccessSnapshot,
@@ -491,8 +492,7 @@ app.addEventListener("input", (event) => {
     state.busy ||
     !d.uidAvailable ||
     !readiness(d).ready ||
-    !draft ||
-    draft.length > UID_MAX_LENGTH ||
+    !!uidTextError(state.uidDraft) ||
     draft === (d.uid.custom ?? d.uid.original);
 });
 

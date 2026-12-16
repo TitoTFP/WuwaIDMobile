@@ -140,6 +140,8 @@ describe("custom UID controls", () => {
     ["", false], ["   ", false], [" 123456789 ", false],
     ["x".repeat(32), true], ["x".repeat(33), false],
     ["😀".repeat(16), true], ["😀".repeat(16) + "x", false],
+    ["Rover\u2028Solaris", false], ["Rover\u2029Solaris", false],
+    ["Rover\u0001", false], ["Rover\u007f", false], ["Rover\u0085", false],
   ])("gates draft %j using trimmed text and UTF-16 length", (draft, enabled) => {
     customize(state(dashboard(), draft));
     expect(document.querySelector<HTMLButtonElement>("#apply-uid")!.disabled).toBe(!enabled);

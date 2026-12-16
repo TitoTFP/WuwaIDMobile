@@ -88,7 +88,7 @@ p { line-height: 1.7; overflow-wrap: anywhere; }
 .app-nav button { display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; background: transparent; color: var(--muted); font-size: .85rem; padding: 13px 18px; border-radius: 12px; min-height: 48px; font-weight: 700; }
 .app-nav button[aria-current] { color: var(--accent); background: var(--surface-soft); }
 .theme-control { display: flex; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; }
-.theme-control button { display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+.theme-control button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
 .theme-control button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .theme-control .icon { width: 18px; height: 18px; }
 .workspace { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
@@ -261,7 +261,7 @@ dialog .actions { justify-content: flex-end; }
   .brand-symbol { width: 36px; height: 36px; border-radius: 10px; }
   .appearance { margin-left: auto; }
   .theme-control { gap: 0; padding: 3px; }
-  .theme-control button { width: 34px; height: 36px; }
+  .theme-control button { width: 44px; height: 44px; }
   .app-nav { position: fixed; z-index: 15; bottom: 0; left: 0; right: 0; padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-top: 1px solid var(--line); gap: 6px; }
   .app-nav button { display: flex; flex-direction: column; gap: 4px; font-size: .64rem; padding: 9px 6px; border-radius: 10px; min-height: 54px; }
   .app-nav button .icon { width: 21px; height: 21px; }

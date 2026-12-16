@@ -197,6 +197,11 @@ it("updates only the draft preview and explains whitespace or unchanged UID inpu
   expect(document.querySelector("#uid-preview rover")).toBeNull();
   expect(document.querySelector("#uid-active")!.textContent).toBe("Existing");
   expect(backend.run).not.toHaveBeenCalled();
+  input.value = "Rover\u2028Solaris";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  expect(document.querySelector("#uid-validation")!.textContent).toContain("pemisah baris");
+  expect(document.querySelector<HTMLButtonElement>("#apply-uid")!.disabled).toBe(true);
 });
 
 it("allows retrying failed bootstrap without enabling file operations", async () => {

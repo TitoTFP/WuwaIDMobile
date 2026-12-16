@@ -1,6 +1,6 @@
 import {
   ACCESS_LABELS, UID_MAX_LENGTH, compatibleGameVersion, installationPrerequisites,
-  accessReadiness, readiness, checkLabel, type Scenario, type Progress, type UiState,
+  accessReadiness, readiness, checkLabel, uidTextError, type Scenario, type Progress, type UiState,
 } from "./model";
 import { escapeHtml as esc, icon, statusBadge } from "./ui";
 
@@ -60,8 +60,9 @@ export function renderProgress(label: string, progress: Progress | null): string
 
 export function uidValidation(state: UiState): string {
   const draft = state.uidDraft.trim();
-  if (draft.length > UID_MAX_LENGTH) return `Maksimal ${UID_MAX_LENGTH} karakter.`;
-  if (state.uidDraft.length && !draft) return "Isi teks selain spasi.";
+  if (!state.uidDraft.length) return "";
+  const error = uidTextError(state.uidDraft);
+  if (error) return error === "Masukkan teks UID kustom." ? "Isi teks selain spasi." : error;
   if (draft && draft === (state.dashboard.uid.custom ?? state.dashboard.uid.original)) return "Teks ini sudah aktif di game.";
   return "";
 }
@@ -77,7 +78,7 @@ export function renderCustomize(state: UiState): string {
   const current = checked ? d.uid.custom ?? original : original;
   const canCustomize = !state.busy && status.ready;
   const draft = state.uidDraft.trim();
-  const canApply = canCustomize && !!draft && draft.length <= UID_MAX_LENGTH && draft !== (d.uid.custom ?? d.uid.original);
+  const canApply = canCustomize && !uidTextError(state.uidDraft) && draft !== (d.uid.custom ?? d.uid.original);
   const next = !d.game.installed ? button("setup-game", "Pasang game", state.busy)
     : !accessReadiness(d).ready ? button("access-setup", "Atur akses game", state.busy)
       : !checked ? button("refresh", "Periksa file game", state.busy)
