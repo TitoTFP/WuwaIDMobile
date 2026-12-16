@@ -39,7 +39,8 @@ class AppearancePlugin(private val activity: Activity) : Plugin(activity) {
     this.webView = webView
     ViewCompat.setOnApplyWindowInsetsListener(webView) { _, insets ->
       publishInsets(webView, insets)
-      insets
+      // Retain WebView's own IME/visual-viewport handling.
+      ViewCompat.onApplyWindowInsets(webView, insets)
     }
     ViewCompat.requestApplyInsets(webView)
   }
