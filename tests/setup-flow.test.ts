@@ -26,6 +26,7 @@ vi.mock("../src/app-update", () => ({
 let truth: Dashboard;
 let windowEvents: MockInstance<Window["addEventListener"]>;
 let documentEvents: MockInstance<Document["addEventListener"]>;
+let systemAppearance: { matches: boolean; changed?: () => void };
 
 function bootstrap(): BootstrapSnapshot {
   return { mode: "native", platformSupported: true, uidAvailable: true,
@@ -91,11 +92,15 @@ beforeEach(() => {
   backend.endBusy.mockResolvedValue(undefined);
   backend.setTheme.mockResolvedValue(undefined);
   backend.openSetup.mockResolvedValue(undefined);
-  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {} }));
+  systemAppearance = { matches: true };
+  vi.stubGlobal("matchMedia", () => Object.assign(systemAppearance, {
+    addEventListener: (_event: string, listener: () => void) => { systemAppearance.changed = listener; },
+  }));
   vi.stubGlobal("scrollTo", () => {});
   Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: () => {} });
   document.documentElement.dataset.themePreference = "system";
+  document.head.innerHTML = '<meta name="theme-color" content="#101b30">';
   document.body.innerHTML = `<div id="app"></div><div id="toast" hidden></div><dialog id="confirm-dialog"><p></p><button id="cancel-uninstall"></button><button id="confirm-uninstall"></button></dialog>`;
 });
 
@@ -106,6 +111,24 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it("keeps native system bars aligned with explicit themes and system theme changes", async () => {
+  await mount();
+  expect(backend.setTheme).toHaveBeenLastCalledWith("dark");
+  click('[data-theme-choice="light"]');
+  expect(backend.setTheme).toHaveBeenLastCalledWith("light");
+  systemAppearance.matches = false;
+  systemAppearance.changed!();
+  expect(document.documentElement.dataset.theme).toBe("light");
+  click('[data-theme-choice="dark"]');
+  expect(backend.setTheme).toHaveBeenLastCalledWith("dark");
+  click('[data-theme-choice="system"]');
+  expect(backend.setTheme).toHaveBeenLastCalledWith("light");
+  systemAppearance.matches = true;
+  systemAppearance.changed!();
+  expect(backend.setTheme).toHaveBeenLastCalledWith("dark");
+  expect(document.documentElement.dataset.theme).toBe("dark");
 });
 
 it("renders navigation immediately and keeps release, bootstrap, and passive access independent", async () => {

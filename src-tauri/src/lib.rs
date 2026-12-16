@@ -1,7 +1,7 @@
 #[cfg(target_os = "android")]
 mod android;
-mod appearance;
 mod app_update;
+mod appearance;
 mod diagnostics;
 mod native;
 mod pak;
