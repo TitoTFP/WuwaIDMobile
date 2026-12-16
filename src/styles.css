@@ -33,6 +33,10 @@
   --danger-bg: #fdecef;
   --focus: #5a73c7;
   --radius: 16px;
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--android-inset-top, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--android-inset-right, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--android-inset-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--android-inset-left, 0px));
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -55,7 +59,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 280px; }
+body { margin: 0; min-width: 280px; padding-inline: var(--safe-left) var(--safe-right); }
 button, input, select { font: inherit; }
 button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
@@ -230,7 +234,7 @@ dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; font-variant-numeric:
 .app-update-card .progress-card { margin: 20px 0 0; padding: 15px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
 .footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding: 36px 0 24px; margin-top: 20px; color: var(--muted); font-size: .67rem; line-height: 1.7; }
 .footer > span:first-child { font-weight: 750; }
-.toast { position: fixed; z-index: 30; bottom: max(30px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: min(90%, 460px); width: max-content; background: var(--ink); color: var(--canvas); border-radius: 12px; padding: 16px 22px; font-size: .82rem; line-height: 1.6; box-shadow: 0 8px 24px #0003; }
+.toast { position: fixed; z-index: 30; bottom: max(30px, var(--safe-bottom)); left: 50%; transform: translateX(-50%); max-width: min(90%, 460px); width: max-content; background: var(--ink); color: var(--canvas); border-radius: 12px; padding: 16px 22px; font-size: .82rem; line-height: 1.6; box-shadow: 0 8px 24px #0003; }
 [hidden] { display: none !important; }
 dialog { width: min(440px, calc(100% - 36px)); padding: 30px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); }
 dialog::backdrop { background: #080f20b3; }
@@ -256,16 +260,16 @@ dialog .actions { justify-content: flex-end; }
   .scenario-panel { margin-top: 0; }
 }
 @media (max-width: 640px) {
-  .app-header { min-height: 90px; padding: calc(16px + env(safe-area-inset-top)) 20px 16px; gap: 12px; }
+  .app-header { min-height: 90px; padding: calc(16px + var(--safe-top)) 20px 16px; gap: 12px; }
   .brand { font-size: 1.2rem; gap: 10px; }
   .brand-symbol { width: 36px; height: 36px; border-radius: 10px; }
   .appearance { margin-left: auto; }
   .theme-control { gap: 0; padding: 3px; }
   .theme-control button { width: 44px; height: 44px; }
-  .app-nav { position: fixed; z-index: 15; bottom: 0; left: 0; right: 0; padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-top: 1px solid var(--line); gap: 6px; }
+  .app-nav { position: fixed; z-index: 15; bottom: 0; left: 0; right: 0; padding: 7px calc(12px + var(--safe-right)) calc(7px + var(--safe-bottom)) calc(12px + var(--safe-left)); display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-top: 1px solid var(--line); gap: 6px; }
   .app-nav button { display: flex; flex-direction: column; gap: 4px; font-size: .64rem; padding: 9px 6px; border-radius: 10px; min-height: 54px; }
   .app-nav button .icon { width: 21px; height: 21px; }
-  .workspace { padding: 0 20px calc(80px + env(safe-area-inset-bottom)); }
+  .workspace { padding: 0 20px calc(80px + var(--safe-bottom)); }
   .mode-notice { font-size: .67rem; padding: 0 0 12px; }
   .mode-notice .icon { width: 14px; height: 14px; }
   .page-heading { margin: 16px 0 22px; }
@@ -309,7 +313,7 @@ dialog .actions { justify-content: flex-end; }
   .app-update-head .actions { margin-left: 35px; }
   .footer { padding-top: 25px; margin-top: 0; display: block; font-size: .62rem; }
   .footer span { display: block; }
-  .toast { bottom: calc(88px + env(safe-area-inset-bottom)); font-size: .78rem; }
+  .toast { bottom: calc(88px + var(--safe-bottom)); font-size: .78rem; }
   .error-banner { padding: 16px; gap: 10px; }
 }
 @media (max-width: 350px) {

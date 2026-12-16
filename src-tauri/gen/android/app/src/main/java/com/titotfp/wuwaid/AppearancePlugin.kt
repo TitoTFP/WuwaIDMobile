@@ -2,9 +2,12 @@ package com.titotfp.wuwaid
 
 import android.app.Activity
 import android.graphics.Color
+import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -30,11 +33,44 @@ internal fun applySystemBarTheme(activity: ComponentActivity, dark: Boolean) {
 
 @TauriPlugin
 class AppearancePlugin(private val activity: Activity) : Plugin(activity) {
+  private var webView: WebView? = null
+
+  override fun load(webView: WebView) {
+    this.webView = webView
+    ViewCompat.setOnApplyWindowInsetsListener(webView) { _, insets ->
+      publishInsets(webView, insets)
+      insets
+    }
+    ViewCompat.requestApplyInsets(webView)
+  }
+
+  private fun publishInsets(webView: WebView, insets: WindowInsetsCompat) {
+    val bars = insets.getInsets(
+      WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+    )
+    // Android WebView can report CSS env(safe-area-inset-*) as zero even
+    // while drawing under three-button navigation. Keep browser env() as a
+    // fallback and publish actual native pixel insets in CSS pixels.
+    webView.evaluateJavascript("""
+      (() => {
+        const s = document.documentElement.style;
+        const d = window.devicePixelRatio || 1;
+        s.setProperty('--android-inset-top', (${bars.top} / d) + 'px');
+        s.setProperty('--android-inset-right', (${bars.right} / d) + 'px');
+        s.setProperty('--android-inset-bottom', (${bars.bottom} / d) + 'px');
+        s.setProperty('--android-inset-left', (${bars.left} / d) + 'px');
+      })()
+    """.trimIndent(), null)
+  }
+
   @Command
   fun setTheme(invoke: Invoke) {
     val args = invoke.parseArgs(AppearanceArgs::class.java)
     activity.runOnUiThread {
       applySystemBarTheme(activity as ComponentActivity, args.dark)
+      webView?.let { view ->
+        ViewCompat.getRootWindowInsets(view)?.let { publishInsets(view, it) }
+      }
       invoke.resolve()
     }
   }

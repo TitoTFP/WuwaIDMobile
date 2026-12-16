@@ -41,6 +41,8 @@ Kontrol utama minimal 44 px; radius kontrol 10 px dan panel 16 px.
   Tema dipasang sebelum CSS untuk mencegah kilatan warna yang salah.
   Ikon status/navigation bar Android mengikuti tema aplikasi yang sudah di-resolve,
   termasuk ketika pilihan aplikasi berbeda dari tema Android.
+  Inset native Android melengkapi safe area CSS agar navigasi tiga tombol
+  tidak menutupi tab aplikasi.
 
 ## Perilaku
 
