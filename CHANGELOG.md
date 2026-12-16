@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Solaris frontend:** rebuild Home, access setup, UID Studio, Maintenance, navigation, and both themes with a new navy/gold identity and bundled Manrope typography. Add a live UID draft preview and inline validation while preserving installation gates, offline recovery/removal, diagnostics, and native updates.
+
 ## 1.1.0
 
 - **Frontend redesign:** put the next translation action and separate game, access, and file checks on Home. Rebuild the UID and Maintenance screens, theme controls, and responsive navigation. Preserve native permission and installation gates.

@@ -2,14 +2,11 @@ import { api } from "./ipc";
 import { diagnosticExportMessage } from "./diagnostics";
 import { appUpdateBusy, handleAppUpdate, initAppUpdates, renderAppUpdate } from "./app-update";
 import {
-  ACCESS_LABELS,
   UID_MAX_LENGTH,
-  compatibleGameVersion,
   accessReadiness,
   readiness,
   initialDashboard,
   loadCheck,
-  checkLabel,
   type AccessSnapshot,
   type InspectionSnapshot,
   type Operation,
@@ -17,8 +14,9 @@ import {
   type Section,
   type UiState,
 } from "./model";
-import { renderAccess, renderCustomize, renderProgress, renderTools } from "./panels";
-import { escapeHtml as esc, icon, statusBadge, type StatusTone } from "./ui";
+import { renderCustomize, renderProgress, renderTools, uidValidation } from "./panels";
+import { renderHome } from "./home";
+import { escapeHtml as esc, icon } from "./ui";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const toast = document.querySelector<HTMLDivElement>("#toast")!;
@@ -163,10 +161,10 @@ document.addEventListener("visibilitychange", () => {
 });
 const navigation: { id: Section; label: string; icon: string }[] = [
   { id: "home", label: "Beranda", icon: "home" },
-  { id: "customize", label: "UID", icon: "id" },
+  { id: "customize", label: "Studio UID", icon: "id" },
   { id: "tools", label: "Perawatan", icon: "tools" },
 ];
-const logo = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 13c5-17 9 17 14 0s9 17 12 0M3 20c5-17 9 17 14 0s9 17 12 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const logo = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1"/><path d="M3 17h6l3-7 4 13 4-16 3 10h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 type ThemePreference = "light" | "dark" | "system";
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 let themePreference = document.documentElement.dataset.themePreference as ThemePreference;
@@ -183,7 +181,7 @@ function applyTheme() {
   document.documentElement.dataset.theme = theme;
   document.documentElement.dataset.themePreference = themePreference;
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content =
-    theme === "dark" ? "#122529" : "#fbfdfa";
+    theme === "dark" ? "#101b30" : "#f4f6fb";
   app.querySelectorAll<HTMLButtonElement>("[data-theme-choice]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.themeChoice === themePreference));
   });
@@ -205,131 +203,16 @@ function notify(message: string) {
   }, 5500);
 }
 
-function renderHome(panelState: UiState) {
-  const { dashboard: d, busy } = panelState;
-  const status = readiness(d);
-  const access = accessReadiness(d);
-  const { bootstrap, release, storage } = d.checks;
-  const loadingDevice = bootstrap.status === "not_checked" || bootstrap.status === "loading";
-  const canInspect = d.platformSupported && bootstrap.status === "ready";
-  const edition = d.game.packageName.endsWith(".samsung") ? "Galaxy Store" : "Global";
-  const checkVersion = storage.status === "ready" && release.status === "ready" && (d.mode === "mock" || !!d.release);
-  const gameMismatch = checkVersion && d.game.installed && !compatibleGameVersion(d, d.game.version);
-  const fileMismatch = checkVersion && d.resource.ready && !compatibleGameVersion(d, d.resource.version);
-  let primary: { action: string; label: string; icon: string } | null =
-    { action: "install", label: "Pasang terjemahan", icon: "download" };
-  if (bootstrap.status !== "ready")
-    primary = bootstrap.status === "error" ? { action: "bootstrap", label: "Muat ulang perangkat", icon: "refresh" } : null;
-  else if (!d.platformSupported)
-    primary = null;
-  else if (!d.game.installed)
-    primary = { action: "setup-game", label: "Pasang game", icon: "external" };
-  else if (!access.ready)
-    primary = d.checks.access.status === "loading" ? null : { action: "access-setup", label: "Atur akses game", icon: "arrow" };
-  else if (storage.status !== "ready")
-    primary = { action: "refresh", label: storage.status === "error" ? "Periksa ulang file game" : "Periksa file game", icon: "refresh" };
-  else if (d.patch.legacyPending || d.patch.recoveryPending)
-    primary = { action: "tools", label: "Buka Perawatan", icon: "tools" };
-  else if (release.status !== "ready" || !d.release)
-    primary = { action: "release", label: "Periksa rilis", icon: "refresh" };
-  else if (gameMismatch)
-    primary = { action: "compatibility", label: "Lihat kompatibilitas", icon: "arrow" };
-  else if (!d.resource.ready || fileMismatch)
-    primary = { action: "launch_game", label: "Buka game", icon: "external" };
-  else if (!status.ready)
-    primary = { action: "tools", label: "Buka Perawatan", icon: "tools" };
-  else if (d.patch.installed)
-    primary = d.mode === "native" && d.release.tag !== d.patch.version
-      ? { action: "install", label: "Perbarui terjemahan", icon: "download" }
-      : { action: "launch_game", label: "Buka game", icon: "external" };
-
-  const rows: { label: string; value: string; tone: StatusTone }[] = [
-    {
-      label: "Game",
-      value: bootstrap.status !== "ready" ? checkLabel(bootstrap) : !d.platformSupported
-        ? "Perlu Android" : d.game.installed
-          ? `${edition} · ${d.game.version || "Versi tidak diketahui"}${gameMismatch ? " (tidak didukung)" : ""}` : "Belum terpasang",
-      tone: bootstrap.status === "error" ? "danger" : !d.platformSupported ? "neutral"
-        : d.game.installed && !gameMismatch ? "good" : "warning",
-    },
-    {
-      label: "Akses file",
-      value: bootstrap.status !== "ready" ? checkLabel(bootstrap) : !d.platformSupported
-        ? "Perlu Android" : access.ready ? `${ACCESS_LABELS[d.access.method]} terhubung` : access.label,
-      tone: access.ready ? "good" : d.checks.access.status === "error" ? "danger"
-        : d.checks.access.status === "ready" && d.platformSupported ? "warning" : "neutral",
-    },
-    {
-      label: "File game",
-      value: bootstrap.status === "ready" && !d.platformSupported ? "Perlu Android"
-        : storage.status !== "ready" ? checkLabel(storage)
-          : !d.resource.ready ? "Unduhan belum selesai"
-            : fileMismatch ? `Versi ${d.resource.version} tidak cocok` : `Siap · ${d.resource.version}`,
-      tone: storage.status === "ready" ? (d.resource.ready && !fileMismatch ? "good" : "warning")
-        : storage.status === "error" ? "danger" : "neutral",
-    },
-  ];
-  const symbols: Record<StatusTone, string> = { good: "check", neutral: "pending", warning: "info", danger: "alert" };
-  const currentStep = rows.findIndex(({ tone }) => tone !== "good");
-  const statusTone = status.ready ? "good" : rows[currentStep]?.tone ?? (release.status === "loading" ? "neutral" : "warning");
-  const primaryDisabled = primary?.action === "bootstrap" ? state.busy || appUpdateBusy()
-    : busy || (primary?.action === "release" && release.status === "loading");
-  const detail = status.detail !== error && primary?.action !== "access-setup" ? status.detail : "";
-
-  return `<section id="translation-board" class="translation-board" tabindex="-1" aria-labelledby="translation-title">
-    <div class="board-task">
-      <h1 id="translation-title">Bahasa Indonesia</h1>
-      <p class="game-name">Wuthering Waves</p>
-      <div class="board-status" role="status">
-        ${statusBadge(status.label, statusTone)}
-        ${detail ? `<p>${esc(detail)}</p>` : ""}
-      </div>
-      ${primary ? `<div class="actions package-actions">
-        <button type="button" class="btn btn-primary" data-action="${primary.action}" ${primaryDisabled ? "disabled" : ""}>${icon(primary.icon)} ${primary.label}</button>
-        ${d.patch.installed && status.ready && primary.action !== "install"
-          ? `<button type="button" class="btn btn-quiet" data-action="install" ${busy ? "disabled" : ""}>Pasang ulang</button>` : ""}
-      </div>` : ""}
-    </div>
-    <section class="device-card" aria-labelledby="device-title">
-      <svg class="route-diagram" viewBox="0 0 200 160" fill="none" aria-hidden="true">
-        <path d="M72 0v30l36 36v44l50 50M112 0v19l35 35h53M200 17h-35l-66 66v41l-36 36M200 106h-34l-25 25H99l-30-30H0"/>
-        <path class="route-branch" d="M0 55h52l32 32h45l71 71"/>
-      </svg>
-      <div class="panel-heading">
-        <h2 id="device-title">Kesiapan perangkat</h2>
-        ${canInspect && primary?.action !== "refresh" ? `<button type="button" class="icon-btn" data-action="refresh" aria-label="Periksa ulang perangkat" title="Periksa ulang perangkat" ${busy ? "disabled" : ""}>${icon("refresh")}</button>` : ""}
-      </div>
-      <ol class="device-list" role="list">${rows.map((row, index) => `<li class="device-row ${row.tone}"${d.platformSupported && !loadingDevice && index === currentStep ? ' aria-current="step"' : ""}>
-        <span class="device-marker">${icon(symbols[row.tone])}</span>
-        <div><strong>${row.label}</strong><span>${esc(row.value)}</span></div>
-      </li>`).join("")}</ol>
-    </section>
-  </section>
-  <div class="home-grid">
-    ${renderAccess(panelState)}
-    <section id="release-panel" class="panel release-panel" aria-labelledby="release-title">
-      <div class="panel-heading"><h2 id="release-title">Rilis terjemahan</h2>${icon("box")}</div>
-      <dl class="package-facts">
-        <div><dt>Terbaru</dt><dd>${esc(d.release?.tag ?? (release.status === "ready" ? "Tidak tersedia" : checkLabel(release)))}</dd></div>
-        <div><dt>Untuk versi game</dt><dd>${d.release ? esc(`${d.release.gameVersion.split(".").slice(0, 2).join(".")}.x`) : "—"}</dd></div>
-        ${storage.status === "ready" && d.patch.installed ? `<div><dt>Terpasang</dt><dd>${esc(d.patch.version)}</dd></div>` : ""}
-      </dl>
-      ${release.status === "error" && release.error !== detail ? `<p class="muted">${esc(release.error ?? "Rilis gagal dimuat.")}</p>` : ""}
-      ${primary?.action !== "release" ? `<button type="button" class="text-button" data-action="release" ${state.busy || appUpdateBusy() || release.status === "loading" ? "disabled" : ""}>${icon("refresh")} Periksa rilis</button>` : ""}
-    </section>
-  </div>`;
-}
-
 function renderShell() {
-  app.innerHTML = `<header class="app-rail">
-    <a class="brand" href="#main-content" aria-label="WuwaID Mobile, Beranda"><span class="brand-symbol">${logo}</span><span>WuwaID <span class="brand-id">Mobile</span></span></a>
+  app.innerHTML = `<header class="app-header">
+    <a class="brand" href="#main-content" aria-label="WuwaID Mobile, Beranda"><span class="brand-symbol">${logo}</span><span>Wuwa<span class="brand-id">ID</span><small>Mobile</small></span></a>
     <nav class="app-nav" aria-label="Navigasi utama">${navigation.map((item) => `<button type="button" data-section="${item.id}">${icon(item.icon)}<span>${item.label}</span></button>`).join("")}</nav>
-    <div class="appearance"><span class="appearance-label">Tema</span>${renderThemeControl()}</div>
+    <div class="appearance">${renderThemeControl()}</div>
   </header>
   <div class="workspace">
-    ${state.dashboard.mode === "mock" ? `<p class="mode-notice">${icon("info")} <strong>Simulasi</strong><span>File game tidak diubah</span></p>` : ""}
+    ${state.dashboard.mode === "mock" ? `<p class="mode-notice">${icon("info")}<span><strong>Mode simulasi.</strong> File game tidak diubah.</span></p>` : ""}
     <main id="main-content" tabindex="-1"></main>
-    <footer class="footer">Tidak berafiliasi dengan Kuro Games.</footer>
+    <footer class="footer"><span>WuwaID Mobile</span><span>Proyek komunitas. Tidak berafiliasi dengan Kuro Games.</span></footer>
   </div>`;
 }
 
@@ -357,7 +240,7 @@ function render() {
     ${error ? `<div class="error-banner" role="alert">${icon("alert")}<div><strong>Operasi tidak selesai</strong><p>${esc(error)}</p></div><button type="button" class="icon-btn" data-action="dismiss-error" aria-label="Tutup pesan">${icon("close")}</button></div>` : ""}
     ${section !== "home" && state.dashboard.checks.bootstrap.status === "error" ? `<div class="error-banner" role="alert">${icon("alert")}<div><strong>Gagal memuat perangkat</strong><p>${esc(state.dashboard.checks.bootstrap.error ?? "")}</p></div><button type="button" class="btn btn-secondary" data-action="bootstrap">Coba lagi</button></div>` : ""}
     ${state.busy && showBusyProgress ? renderProgress(busyLabel, fileProgress ? state.progress : null) : ""}
-    ${section === "home" ? renderHome(panelState) : section === "customize" ? renderCustomize(panelState) : renderTools(panelState)}
+    ${section === "home" ? renderHome(panelState, state.busy || appUpdateBusy()) : section === "customize" ? renderCustomize(panelState) : renderTools(panelState)}
     ${renderAppUpdate(panelState.busy, section === "tools")}`;
   renderedSection = section;
   const nextAccess = content.querySelector<HTMLElement>("#access-setup");
@@ -599,6 +482,11 @@ app.addEventListener("input", (event) => {
   const d = state.dashboard;
   app.querySelector<HTMLElement>("#uid-count")!.textContent =
     `${state.uidDraft.length}/${UID_MAX_LENGTH}`;
+  app.querySelector<HTMLElement>("#uid-preview")!.textContent =
+    draft || (d.checks.storage.status === "ready" ? d.uid.custom ?? d.uid.original : "Belum diperiksa");
+  const validation = uidValidation(state);
+  input.setAttribute("aria-invalid", String(!!validation));
+  app.querySelector<HTMLElement>("#uid-validation")!.textContent = validation;
   app.querySelector<HTMLButtonElement>("#apply-uid")!.disabled =
     state.busy ||
     !d.uidAvailable ||

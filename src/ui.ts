@@ -8,6 +8,7 @@ export function escapeHtml(value: string): string {
   );
 }
 const paths: Record<string, string> = {
+  translate: '<path d="M3 5h12M9 3v2m4 0c-1 6-4 9-9 12m1-9c2 4 4 6 8 8m1 5 4-11 4 11m-6-4h4"/>',
   home: '<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>',
   tools: '<path d="m14 6 4 4 3-3a7 7 0 0 1-9 9l-6 6-4-4 6-6a7 7 0 0 1 9-9z"/>',
   arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',

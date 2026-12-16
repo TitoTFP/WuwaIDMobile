@@ -125,11 +125,11 @@ it("renders navigation immediately and keeps release, bootstrap, and passive acc
   expect(backend.run).not.toHaveBeenCalled();
   local.resolve(bootstrap());
   await vi.waitFor(() => expect(backend.accessStatus).toHaveBeenCalledTimes(1));
-  expect(document.querySelector<HTMLButtonElement>('.device-card [data-action="refresh"]')!.disabled).toBe(true);
+  expect(document.querySelector<HTMLButtonElement>('.readiness-section [data-action="refresh"]')!.disabled).toBe(true);
   expect(document.querySelector('[data-action="setup-axmanager"]')).toBeNull();
   permission.resolve(access());
   await idle();
-  expect(document.querySelector<HTMLButtonElement>('.package-actions [data-action="refresh"]')!.disabled).toBe(false);
+  expect(document.querySelector<HTMLButtonElement>('.hero-action [data-action="refresh"]')!.disabled).toBe(false);
   expect(backend.beginBusy).not.toHaveBeenCalled();
   expect(backend.inspect).not.toHaveBeenCalled();
   remote.reject(new Error("GitHub offline"));
@@ -162,10 +162,12 @@ it("inspects only on demand, preserves edited UID drafts, and keeps offline remo
   const input = document.querySelector<HTMLInputElement>("#uid-input")!;
   input.value = "My draft";
   input.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(document.querySelector("#uid-preview")!.textContent).toBe("My draft");
+  expect(document.querySelector("#uid-active")!.textContent).toBe("Existing");
   go("home");
   const rescan = Promise.withResolvers<InspectionSnapshot>();
   backend.inspect.mockReturnValueOnce(rescan.promise);
-  click('[aria-label="Periksa ulang perangkat"]');
+  click('.readiness-section [data-action="refresh"]');
   await vi.waitFor(() => expect(backend.inspect).toHaveBeenCalledTimes(2));
   go("customize");
   truth.uid.custom = "Changed outside";
@@ -174,6 +176,38 @@ it("inspects only on demand, preserves edited UID drafts, and keeps offline remo
   expect(document.querySelector<HTMLInputElement>("#uid-input")!.value).toBe("My draft");
   expect(document.querySelector<HTMLButtonElement>("#apply-uid")!.disabled).toBe(true);
   expect(backend.release).toHaveBeenCalledTimes(1);
+});
+
+it("updates only the draft preview and explains whitespace or unchanged UID input", async () => {
+  truth.uid.custom = "Existing";
+  await mount();
+  await idle();
+  go("customize");
+  await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>("#uid-input")?.disabled).toBe(false));
+  const input = document.querySelector<HTMLInputElement>("#uid-input")!;
+  input.value = "   ";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  expect(document.querySelector("#uid-validation")!.textContent).toContain("spasi");
+  expect(document.querySelector("#uid-preview")!.textContent).toBe("Existing");
+  input.value = "<Rover>";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(input.getAttribute("aria-invalid")).toBe("false");
+  expect(document.querySelector("#uid-preview")!.textContent).toBe("<Rover>");
+  expect(document.querySelector("#uid-preview rover")).toBeNull();
+  expect(document.querySelector("#uid-active")!.textContent).toBe("Existing");
+  expect(backend.run).not.toHaveBeenCalled();
+});
+
+it("allows retrying failed bootstrap without enabling file operations", async () => {
+  backend.bootstrap.mockRejectedValueOnce(new Error("Device unavailable"));
+  await mount();
+  await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('[data-action="bootstrap"]')?.disabled).toBe(false));
+  expect(document.querySelector('[data-action="install"]')).toBeNull();
+  click('[data-action="bootstrap"]');
+  await idle();
+  expect(backend.bootstrap).toHaveBeenCalledTimes(2);
+  expect(backend.run).not.toHaveBeenCalled();
 });
 
 it("keeps failed inspections unknown, blocks stale mutations, and retries only explicitly", async () => {
@@ -187,11 +221,11 @@ it("keeps failed inspections unknown, blocks stale mutations, and retries only e
   await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('[data-action="uninstall"]')?.disabled).toBe(false));
   go("home");
   backend.inspect.mockRejectedValueOnce(new Error("Storage unavailable"));
-  click('[aria-label="Periksa ulang perangkat"]');
+  click('.readiness-section [data-action="refresh"]');
   await vi.waitFor(() => expect(document.querySelector(".error-banner")?.textContent).toContain("Storage unavailable"));
   await idle();
   expect(document.querySelector('[aria-label="Metode akses"] + .access-details')?.textContent).toContain("Terhubung");
-  const failedStep = document.querySelector('[aria-current="step"]')?.textContent;
+  const failedStep = document.querySelector('.readiness-row.danger')?.textContent;
   expect(failedStep).toContain("File game");
   expect(failedStep).toContain("Gagal diperiksa");
   go("tools");
@@ -230,9 +264,9 @@ it("coalesces navigation during busy tracing and timestamps only completed stora
   await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>("#uid-input")?.disabled).toBe(false));
   expect(backend.inspect).toHaveBeenCalledTimes(1);
   go("home");
-  expect(document.querySelector<HTMLButtonElement>('.package-actions [data-action="release"]')!.disabled).toBe(true);
+  expect(document.querySelector<HTMLButtonElement>('.hero-action [data-action="release"]')!.disabled).toBe(true);
   remote.resolve({ ...truth.release! });
-  await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('.package-actions [data-action="install"]')?.disabled).toBe(false));
+  await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('.hero-action [data-action="install"]')?.disabled).toBe(false));
   go("tools");
   const checkedAt = Array.from(document.querySelectorAll(".technical-details .info-row"))
     .find((row) => row.querySelector("dt")?.textContent === "Diperiksa")!.querySelector("dd")!.textContent;
