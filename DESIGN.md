@@ -39,6 +39,8 @@ Kontrol utama minimal 44 px; radius kontrol 10 px dan panel 16 px.
   horizontal dan konten dua kolom. Semua halaman tetap dapat digulir.
 - Tema terang, gelap, dan sistem tersimpan dengan kunci preferensi yang sama.
   Tema dipasang sebelum CSS untuk mencegah kilatan warna yang salah.
+  Ikon status/navigation bar Android mengikuti tema aplikasi yang sudah di-resolve,
+  termasuk ketika pilihan aplikasi berbeda dari tema Android.
 
 ## Perilaku
 

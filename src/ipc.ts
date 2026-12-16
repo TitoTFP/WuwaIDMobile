@@ -71,6 +71,9 @@ async function uiTrace(requestId: number, event: "busy_start" | "busy_end" | "re
 
 export const api = {
   mode: native ? "native" as const : "mock" as const,
+  setTheme: (theme: "light" | "dark") => native
+    ? command<void>("wuwa_set_theme", { dark: theme === "dark" })
+    : Promise.resolve(),
   async beginBusy() {
     const startedUs = recording ? Math.round(performance.now() * 1000) : undefined;
     await ready;

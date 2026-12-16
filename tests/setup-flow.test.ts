@@ -7,7 +7,7 @@ import type { AccessSnapshot, BootstrapSnapshot, Dashboard, InspectionSnapshot, 
 const backend = vi.hoisted(() => ({
   bootstrap: vi.fn(), release: vi.fn(), inspect: vi.fn(),
   accessStatus: vi.fn(), run: vi.fn(), openSetup: vi.fn(),
-  beginBusy: vi.fn(), endBusy: vi.fn(),
+  beginBusy: vi.fn(), endBusy: vi.fn(), setTheme: vi.fn(),
   progress: undefined as ((progress: Progress) => void) | undefined,
   updating: false,
   updaterChanged: undefined as (() => void) | undefined,
@@ -89,6 +89,7 @@ beforeEach(() => {
   backend.inspect.mockImplementation(async () => inspection());
   backend.beginBusy.mockResolvedValue(undefined);
   backend.endBusy.mockResolvedValue(undefined);
+  backend.setTheme.mockResolvedValue(undefined);
   backend.openSetup.mockResolvedValue(undefined);
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {} }));
   vi.stubGlobal("scrollTo", () => {});

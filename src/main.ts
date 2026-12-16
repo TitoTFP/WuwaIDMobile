@@ -181,6 +181,9 @@ function applyTheme() {
     : themePreference;
   document.documentElement.dataset.theme = theme;
   document.documentElement.dataset.themePreference = themePreference;
+  void api.setTheme(theme).catch(() => {
+    // Window chrome failure must not block the chosen WebView theme or game UI.
+  });
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content =
     theme === "dark" ? "#101b30" : "#f4f6fb";
   app.querySelectorAll<HTMLButtonElement>("[data-theme-choice]").forEach((button) => {
@@ -544,6 +547,7 @@ api.subscribeProgress((progress) => {
 
 function start() {
   renderShell();
+  applyTheme();
   render();
   void loadBootstrap();
   void loadRelease();
