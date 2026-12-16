@@ -194,6 +194,19 @@ systemTheme.addEventListener("change", () => {
   if (themePreference === "system") applyTheme();
 });
 
+// Older Android WebViews do not shrink visualViewport when the IME opens.
+// Native insets supply the actual visible edge; scroll only if typing is hidden.
+window.addEventListener("wuwa-insets", (event) => {
+  const { keyboardHeight, visibleHeight } = (event as CustomEvent<{
+    keyboardHeight: number; visibleHeight: number;
+  }>).detail;
+  const input = app.querySelector<HTMLInputElement>("#uid-input");
+  if (!keyboardHeight || !input || document.activeElement !== input) return;
+  const bottom = Math.min(visibleHeight, window.visualViewport?.height ?? window.innerHeight);
+  const overlap = input.getBoundingClientRect().bottom - bottom + 20;
+  if (overlap > 0) window.scrollBy(0, overlap);
+});
+
 function renderThemeControl() {
   return `<div class="theme-control" role="group" aria-label="Tema tampilan">${themeOptions.map((option) => `<button type="button" data-theme-choice="${option.id}" aria-label="Tema ${option.label.toLowerCase()}" title="${option.label}" aria-pressed="${themePreference === option.id}">${icon(option.icon)}</button>`).join("")}</div>`;
 }

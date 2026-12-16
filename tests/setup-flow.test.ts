@@ -97,6 +97,7 @@ beforeEach(() => {
     addEventListener: (_event: string, listener: () => void) => { systemAppearance.changed = listener; },
   }));
   vi.stubGlobal("scrollTo", () => {});
+  vi.stubGlobal("scrollBy", vi.fn());
   Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: () => {} });
   document.documentElement.dataset.themePreference = "system";
@@ -129,6 +130,29 @@ it("keeps native system bars aligned with explicit themes and system theme chang
   systemAppearance.changed!();
   expect(backend.setTheme).toHaveBeenLastCalledWith("dark");
   expect(document.documentElement.dataset.theme).toBe("dark");
+});
+
+it("reveals a focused UID field when an old Android WebView does not resize for the keyboard", async () => {
+  await mount();
+  await idle();
+  go("customize");
+  await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>("#uid-input")?.disabled).toBe(false));
+  const input = document.querySelector<HTMLInputElement>("#uid-input")!;
+  input.focus();
+  const bounds = vi.spyOn(input, "getBoundingClientRect");
+  bounds.mockReturnValue({ top: 600, bottom: 652 } as DOMRect);
+  window.dispatchEvent(new CustomEvent("wuwa-insets", {
+    detail: { keyboardHeight: 338, visibleHeight: 578 },
+  }));
+  expect(window.scrollBy).toHaveBeenLastCalledWith(0, 94);
+  bounds.mockReturnValue({ top: 450, bottom: 502 } as DOMRect);
+  window.dispatchEvent(new CustomEvent("wuwa-insets", {
+    detail: { keyboardHeight: 338, visibleHeight: 578 },
+  }));
+  window.dispatchEvent(new CustomEvent("wuwa-insets", {
+    detail: { keyboardHeight: 0, visibleHeight: 915 },
+  }));
+  expect(window.scrollBy).toHaveBeenCalledTimes(1);
 });
 
 it("renders navigation immediately and keeps release, bootstrap, and passive access independent", async () => {

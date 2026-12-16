@@ -1,6 +1,7 @@
 package com.titotfp.wuwaid
 
 import android.app.Activity
+import android.content.res.Configuration
 import android.graphics.Color
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
@@ -45,10 +46,17 @@ class AppearancePlugin(private val activity: Activity) : Plugin(activity) {
     ViewCompat.requestApplyInsets(webView)
   }
 
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    // Navigation-mode overlays change asset paths. Keep the Activity/plugins
+    // alive and re-read insets rather than replacing their live workers.
+    webView?.let { ViewCompat.requestApplyInsets(it) }
+  }
+
   private fun publishInsets(webView: WebView, insets: WindowInsetsCompat) {
     val bars = insets.getInsets(
       WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
     )
+    val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
     // Android WebView can report CSS env(safe-area-inset-*) as zero even
     // while drawing under three-button navigation. Keep browser env() as a
     // fallback and publish actual native pixel insets in CSS pixels.
@@ -60,6 +68,13 @@ class AppearancePlugin(private val activity: Activity) : Plugin(activity) {
         s.setProperty('--android-inset-right', (${bars.right} / d) + 'px');
         s.setProperty('--android-inset-bottom', (${bars.bottom} / d) + 'px');
         s.setProperty('--android-inset-left', (${bars.left} / d) + 'px');
+        s.setProperty('--android-ime-bottom', (${ime.bottom} / d) + 'px');
+        window.dispatchEvent(new CustomEvent('wuwa-insets', {
+          detail: {
+            keyboardHeight: ${ime.bottom} / d,
+            visibleHeight: (${webView.height} - ${ime.bottom}) / d
+          }
+        }));
       })()
     """.trimIndent(), null)
   }

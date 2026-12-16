@@ -43,6 +43,8 @@ Kontrol utama minimal 44 px; radius kontrol 10 px dan panel 16 px.
   termasuk ketika pilihan aplikasi berbeda dari tema Android.
   Inset native Android melengkapi safe area CSS agar navigasi tiga tombol
   tidak menutupi tab aplikasi.
+  Perubahan overlay navigasi ditangani tanpa membuat ulang Activity; inset keyboard
+  menambah ruang gulir dan menjaga kolom UID yang aktif tetap terlihat otomatis.
 
 ## Perilaku
 

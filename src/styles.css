@@ -269,7 +269,7 @@ dialog .actions { justify-content: flex-end; }
   .app-nav { position: fixed; z-index: 15; bottom: 0; left: 0; right: 0; padding: 7px calc(12px + var(--safe-right)) calc(7px + var(--safe-bottom)) calc(12px + var(--safe-left)); display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-top: 1px solid var(--line); gap: 6px; }
   .app-nav button { display: flex; flex-direction: column; gap: 4px; font-size: .64rem; padding: 9px 6px; border-radius: 10px; min-height: 54px; }
   .app-nav button .icon { width: 21px; height: 21px; }
-  .workspace { padding: 0 20px calc(80px + var(--safe-bottom)); }
+  .workspace { padding: 0 20px calc(80px + max(var(--safe-bottom), var(--android-ime-bottom, 0px))); }
   .mode-notice { font-size: .67rem; padding: 0 0 12px; }
   .mode-notice .icon { width: 14px; height: 14px; }
   .page-heading { margin: 16px 0 22px; }
