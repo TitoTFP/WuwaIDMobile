@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 302">
+  <title>Encore dan Wooly</title>
+  <defs>
+    <linearGradient id="paper" x2=".2" y2="1">
+      <stop stop-color="#ffeed2"/><stop offset=".58" stop-color="#ffcc99"/><stop offset="1" stop-color="#eb8971"/>
+    </linearGradient>
+    <linearGradient id="pink" x2=".24" y2="1">
+      <stop stop-color="#ffdbcd"/><stop offset=".46" stop-color="#ff97a9"/><stop offset="1" stop-color="#d44f80"/>
+    </linearGradient>
+    <linearGradient id="iris" x2="0" y2="1">
+      <stop stop-color="#3d235b"/><stop offset=".65" stop-color="#975ec5"/><stop offset="1" stop-color="#aceeff"/>
+    </linearGradient>
+    <g id="eye">
+      <ellipse rx="21" ry="24" fill="#fffaf6"/>
+      <ellipse rx="17" ry="22" fill="url(#iris)" stroke="#623258" stroke-width="2.5"/>
+      <ellipse cy="-4" rx="8" ry="13" fill="#431e52"/>
+      <path fill="#4a1d39" d="M-29-23L-18-19L-23-26L-13-22Q10-33 23-4Q-1-32-21 1L-31-12L-23-11Z"/>
+      <path fill="#fff" d="M5 4L7 11L13 13L7 15L5 21L3 15L-4 13L3 11Z"/>
+      <circle cx="-6" cy="-10" r="6" fill="#fff"/>
+      <circle cx="-10" cy="8" r="2.5" fill="#fff8b7"/>
+    </g>
+    <g id="horn" stroke="#343143" stroke-width="3" stroke-linejoin="round">
+      <path fill="#393546" d="M0 0Q-37 9-22 44Q-57 32-45 4Q-37-11-49-23Q-21-17-11-1Z"/>
+      <path fill="none" stroke="#fff8e6" d="M-45-18L-33 0L-24-9M-44-7L-35 9L-20-4M-45 5L-37 18L-28 10"/>
+    </g>
+    <path id="glint" fill="#fff9d9" d="M0-20Q1 0 13 0Q1 1 0 20Q-1 1-13 0Q-1 0 0-20"/>
+  </defs>
+
+  <path fill="url(#paper)" d="M0 0H480V302H0Z"/>
+  <circle cx="375" cy="164" r="136" fill="#fff0c7"/>
+  <circle cx="375" cy="164" r="144" fill="none" stroke="#fffcdb" stroke-width="2"/>
+  <circle cx="375" cy="164" r="156" fill="none" stroke="#fff6d9" stroke-width="3" stroke-dasharray="1 6"/>
+  <use xlink:href="#glint" x="194" y="131"/><use xlink:href="#glint" x="457" y="43"/>
+  <use xlink:href="#glint" transform="translate(130 187) scale(.6)"/>
+
+  <g transform="translate(72 58) scale(.85)">
+    <!-- Twin tails and the Black Shores uniform -->
+    <g stroke="#7a2d4c" stroke-width="4" stroke-linejoin="round">
+      <path fill="url(#pink)" d="M312 145Q241 139 219 226L205 219Q216 271 289 258L435 295Q522 279 503 179L481 214Q491 149 425 159Z"/>
+      <path fill="#cc4975" stroke="none" d="M440 168Q478 178 450 224Q471 215 483 195Q473 247 439 256ZM316 173Q272 176 244 223Q247 200 265 180Q235 192 237 240L287 241Z"/>
+      <path fill="#7d3560" d="M291 129L270 66Q304 62 331 91ZM388 93Q409 59 430 51L447 113L474 109L439 143Z"/>
+      <path fill="#fc8cab" stroke="none" d="M282 77L315 92L292 111ZM417 68L429 93L403 83Z"/>
+      <path fill="#392940" d="M309 300L313 231L387 219Q456 230 447 303Z"/>
+      <path fill="#fff7ec" d="M374 266L316 242L322 211L402 218L423 242Z"/>
+      <path fill="#fdf7f4" d="M420 240Q472 210 474 275L447 301L411 285Z"/>
+      <path fill="#e8688c" stroke-width="2" d="M366 254L338 239L343 272L366 259L388 274L394 242Z"/>
+      <circle cx="366" cy="256" r="8" fill="#ffdc7b" stroke-width="2"/>
+    </g>
+
+    <!-- Portrait -->
+    <g transform="rotate(-7 359 164)">
+      <path fill="#ffe4d5" stroke="#763344" stroke-width="3.5" d="M281 144Q280 78 365 82Q441 85 446 159Q463 177 428 194Q405 233 352 237Q297 229 284 192Z"/>
+      <path fill="#ffb4ae" d="M286 153L302 150L327 155L324 142L359 155L343 132L390 146L420 142L413 168L432 165L427 104L289 117Z"/>
+      <use xlink:href="#eye" transform="translate(316 172) scale(.89 .93)"/>
+      <use xlink:href="#eye" transform="translate(390 172) scale(-1 1)"/>
+      <g fill="#f79597">
+        <ellipse cx="303" cy="199" rx="12" ry="5"/><ellipse cx="404" cy="199" rx="13" ry="5"/>
+      </g>
+      <path fill="#a23850" stroke="#8c3544" stroke-width="2.5" d="M334 202Q348 198 365 202Q349 238 334 202Z"/>
+      <path fill="#ff918d" d="M340 210Q350 205 359 210Q349 224 340 210"/>
+      <path fill="#fff" d="M338 203L359 202L354 206L341 206Z"/>
+
+      <!-- Swept fringe, forelock and gold clip -->
+      <g stroke="#853054" stroke-width="3.4" stroke-linejoin="round">
+        <path fill="url(#pink)" d="M311 83Q295 38 339 25Q369 23 357 49Q354 28 330 38Q308 50 320 80Z"/>
+        <path fill="url(#pink)" d="M319 69Q352 41 402 72L420 68L408 81Q454 93 451 146L465 141Q461 165 444 172Q446 208 395 216L409 197L397 198Q429 177 412 144Q372 140 356 115L368 143Q333 139 318 120L338 147L301 135Q278 177 307 208Q258 200 270 162L249 158Q267 152 269 121Q273 82 319 69Z"/>
+        <path fill="#bb3e6d" stroke="none" d="M443 136Q442 175 411 202L419 180L412 188L421 168L416 127L431 146L426 128ZM274 155L283 150L277 177L292 195Q264 185 274 155Z"/>
+        <path fill="#fff0dc" stroke="none" d="M284 115L298 93L296 106L309 94L302 115L298 108ZM323 83L339 75L341 88L346 80L357 99L334 89L335 96ZM377 76Q394 77 412 101L394 94L396 103Z"/>
+        <path fill="none" stroke="#ce5672" stroke-width="2" d="M315 80Q300 125 338 147M344 74Q373 126 400 127M415 100Q431 125 448 127"/>
+        <path fill="#ffe593" stroke="#a45339" stroke-width="2" d="M379 103L398 98L394 116Z"/>
+      </g>
+    </g>
+
+    <!-- Wooly -->
+    <g transform="translate(236 239) rotate(-12)">
+      <use xlink:href="#horn" transform="translate(-9 -27)"/>
+      <use xlink:href="#horn" transform="translate(9 -27) scale(-1 1)"/>
+      <path fill="#393444" stroke="#241d31" stroke-width="3" d="M-43-15Q-37-54 9-45Q49-37 44 5Q37 33 3 34Q-50 34-43-15Z"/>
+      <path fill="#fffaf4" stroke="#584052" stroke-width="3" d="M-43-3Q-62-37-37-44Q-26-66-8-51Q17-68 29-45Q57-45 45-7Q29-11 20-26Q11-12-9-18Q-24-5-34-16ZM-36 8Q-22 29 3 23Q34 20 38 7C74 9 56 52 37 47Q26 64 4 52Q-14 61-27 48Q-47 54-55 34Q-61 15-36 8Z"/>
+      <path fill="none" stroke="#ffdd8b" stroke-width="3" stroke-linecap="round" d="M-24 0Q-17-10-10 0M12 0Q19-10 26 0M-8 8L0 13L8 8"/>
+    </g>
+  </g>
+
+  <path fill="#a64354" d="M0 259C125 215 269 337 480 257V302H0Z"/>
+  <g fill="none" stroke="#ffe5a6" stroke-width="2">
+    <path id="wave" d="M0 246C137 200 292 330 480 250"/>
+    <use xlink:href="#wave" y="10"/><use xlink:href="#wave" y="20"/><use xlink:href="#wave" y="30"/>
+  </g>
+  <use xlink:href="#glint" x="163" y="245"/><use xlink:href="#glint" x="432" y="265"/>
+</svg>

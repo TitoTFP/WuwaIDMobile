@@ -62,20 +62,20 @@ components:
 
 ## Beranda
 
-Paus melintas di atas perahu. Langit di belakang logo bersambung dengan bilah status Android. Di bawah ombak, judul bahasa, status dan tombol utama membentuk satu kolom. Saat operasi berlangsung, progres menggantikan status dan tombol. Persentase hanya muncul dari peristiwa operasi berkas.
+Jinhsi menghadap teluk Jinzhou di tema terang. Di tema gelap, seekor kupu-kupu hinggap di tangan Shorekeeper. Langit di belakang logo bersambung dengan bilah status Android. Di bawah ombak, judul bahasa, status dan tombol utama membentuk satu kolom. Saat operasi berlangsung, progres menggantikan status dan tombol. Persentase hanya muncul dari peristiwa operasi berkas.
 
 Akses, Game dan Rilis berjejer di bawah tombol. Satu detail terbuka selebar kolom; membuka detail lain menutup yang pertama. Pilihan metode dan permintaan izin tetap tindakan terpisah. Status, versi dan pesan kesalahan menggunakan teks, bukan warna saja.
 
 ## Navigasi dan halaman tujuan
 
-Dua ilustrasi menggantikan tab bawah. Burung kertas muncul kembali sebagai latar pratinjau Studio UID, kompas sebagai latar status Perawatan. Isi kedua halaman dimulai dengan tautan kembali ke Beranda dan diakhiri dengan pintasan ke halaman lainnya.
+Dua ilustrasi menggantikan tab bawah. Encore dan Wooly muncul kembali sebagai latar pratinjau Studio UID, Verina sebagai latar status Perawatan. Isi kedua halaman dimulai dengan tautan kembali ke Beranda dan diakhiri dengan pintasan ke halaman lainnya.
 
 - **Studio UID:** pisahkan draf, nilai aktif dan nilai bawaan. Jaga posisi kursor, batas 32 unit UTF-16 dan visibilitas input saat keyboard muncul.
 - **Perawatan:** letakkan periksa, perbaiki, migrasi atau pulihkan sesuai kondisi berkas. Penghapusan perlu konfirmasi. Diagnostik dan pembaruan aplikasi berada di bawah tindakan berkas.
 
 ## Ilustrasi dan huruf
 
-Panorama siang dan malam, burung kertas dan kompas digambar khusus untuk aplikasi dari bentuk vektor dan tekstur cetak. Empat WebP di `src/assets` disertai catatan asal. Terang memakai langit hijau laut, kertas krem dan tinta tua. Gelap mengganti matahari dengan bulan dan memakai aksen emas di atas biru malam. Pilihan Sistem mengikuti perangkat.
+Empat ilustrasi di `src/assets` digambar ulang sebagai SVG statis untuk aplikasi ini, tanpa gambar raster atau sumber eksternal. Acuan visual karakter Wuthering Waves (Kuro Games): [Jinhsi](https://wutheringwaves.wiki.gg/wiki/Jinhsi), [Shorekeeper](https://wutheringwaves.wiki.gg/wiki/Shorekeeper), [Encore](https://wutheringwaves.wiki.gg/wiki/Encore) dan [Verina](https://wutheringwaves.wiki.gg/wiki/Verina). Terang memakai langit hijau laut, kertas krem dan tinta tua. Gelap mengganti matahari dengan bulan dan memakai aksen emas di atas biru malam. Pilihan Sistem mengikuti perangkat.
 
 Fraunces menandai judul, nama tujuan dan pratinjau. Plus Jakarta Sans dipakai untuk tindakan, status dan isi. Keduanya dibundel sebagai WOFF2 variabel; lisensi SIL OFL ikut dalam build melalui `public/licenses`.
 

@@ -23,7 +23,7 @@
   --rule: #183e452c;
   --metal: #a85524;
   --danger: #a02a26;
-  --art: url("./assets/tide.webp");
+  --art: url("./assets/jinhsi.svg");
   --sky: #b1e5de;
   --gutter: clamp(16px, 5.8vw, 34px);
   --top: max(env(safe-area-inset-top, 0px), var(--android-inset-top, 0px));
@@ -43,7 +43,7 @@
   --rule: #b6d7e433;
   --metal: #ffc372;
   --danger: #ff9e8d;
-  --art: url("./assets/dusk.webp");
+  --art: url("./assets/shorekeeper.svg");
   --sky: #102036;
 }
 * { box-sizing: border-box; }
@@ -114,10 +114,11 @@ h3 { font-size: .93rem; }
   inset: 0 0 auto;
   height: calc(var(--horizon) + var(--top));
   background:
-    linear-gradient(to bottom, transparent 91%, var(--paper) 99%),
     linear-gradient(to bottom, var(--sky), transparent calc(9% + var(--top))),
     var(--art) no-repeat center bottom / 100% var(--horizon),
     var(--sky);
+  -webkit-mask-image: linear-gradient(#000 91%, transparent 99%);
+  mask-image: linear-gradient(#000 91%, transparent 99%);
 }
 .masthead {
   display: flex;
@@ -237,7 +238,7 @@ h3 { font-size: .93rem; }
 [data-page="home"] .app-nav button {
   border-radius: 20px;
   color: #522527;
-  background: #ffe6bf url("./assets/crane.webp") center / 100% 100% no-repeat;
+  background: #ffe6bf url("./assets/encore.svg") center / 100% 100% no-repeat;
   aspect-ratio: 1.59;
   flex-direction: column;
   align-items: start;
@@ -248,7 +249,7 @@ h3 { font-size: .93rem; }
   box-shadow: inset 0 0 0 1px #14394412;
 }
 [data-page="home"] .app-nav [data-section="tools"] {
-  background-image: url("./assets/compass.webp");
+  background-image: url("./assets/verina.svg");
   background-color: #c6e7d9;
   color: #113c40;
 }
@@ -348,7 +349,7 @@ dd { font-weight: 700; text-align: right; }
   border-radius: 22px;
   padding: 20px 48% 20px 20px;
   background: linear-gradient(90deg, #ffdfb6 0%, #ffdfb688 42%, transparent 57%),
-    #ffddb6 url("./assets/crane.webp") right center / 100% auto no-repeat;
+    #ffddb6 url("./assets/encore.svg") right 64% / 100% auto no-repeat;
 }
 .identity h2 { font: 700 .82rem Jakarta, sans-serif; }
 #uid-preview {
@@ -381,7 +382,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .notice button { margin-top: 12px; }
 .health {
   background-color: #c6e7d9;
-  background-image: linear-gradient(90deg, #c6e7d9, #c6e7d966 46%, transparent 58%), url("./assets/compass.webp");
+  background-image: linear-gradient(90deg, #c6e7d9, #c6e7d966 46%, transparent 58%), url("./assets/verina.svg");
   color: #123b46;
   padding-right: 42%;
 }
