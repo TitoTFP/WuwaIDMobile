@@ -160,11 +160,6 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") markSetupLeave();
   else markSetupReturn();
 });
-const navigation: { id: Section; label: string; icon: string }[] = [
-  { id: "home", label: "Beranda", icon: "home" },
-  { id: "customize", label: "UID", icon: "id" },
-  { id: "tools", label: "Perawatan", icon: "tools" },
-];
 type ThemePreference = "light" | "dark" | "system";
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 let themePreference = document.documentElement.dataset.themePreference as ThemePreference;
@@ -184,7 +179,7 @@ function applyTheme() {
     // Window chrome failure must not block the chosen WebView theme or game UI.
   });
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content =
-    theme === "dark" ? "#18191b" : "#ffffff";
+    theme === "dark" ? "#102338" : "#fbf6e9";
   app.querySelectorAll<HTMLButtonElement>("[data-theme-choice]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.themeChoice === themePreference));
   });
@@ -207,8 +202,32 @@ window.addEventListener("wuwa-insets", (event) => {
 });
 
 function renderThemeControl() {
-  return `<div class="theme-control" role="group" aria-label="Tema tampilan">${themeOptions.map((option) => `<button type="button" data-theme-choice="${option.id}" aria-label="Tema ${option.label.toLowerCase()}" title="${option.label}" aria-pressed="${themePreference === option.id}">${icon(option.icon)}</button>`).join("")}</div>`;
+  return `<details class="appearance">
+    <summary aria-label="Tema tampilan" title="Tema tampilan">${icon("sun")}${icon("moon")}</summary>
+    <div class="theme-control" role="group" aria-label="Pilih tema">
+      ${themeOptions.map(option => `<button type="button" data-theme-choice="${option.id}" aria-pressed="${themePreference === option.id}">
+        ${icon(option.icon)}${option.label}
+      </button>`).join("")}
+    </div>
+  </details>`;
 }
+
+function closeAppearance(restoreFocus = false) {
+  const menu = app.querySelector<HTMLDetailsElement>(".appearance[open]");
+  if (!menu) return;
+  menu.open = false;
+  if (restoreFocus) menu.querySelector("summary")!.focus({ preventScroll: true });
+}
+
+function dismissAppearance(event: Event) {
+  if (event.target instanceof Element && !event.target.closest(".appearance")) closeAppearance();
+}
+
+document.addEventListener("click", dismissAppearance);
+document.addEventListener("focusin", dismissAppearance);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeAppearance(true);
+});
 
 function notify(message: string) {
   clearTimeout(toastTimer);
@@ -220,15 +239,24 @@ function notify(message: string) {
 }
 
 function renderShell() {
-  app.innerHTML = `<header class="app-header">
-    <a class="brand" href="#main-content" aria-label="WuwaID Mobile, Beranda">WuwaID<small>Mobile</small></a>
-    <nav class="app-nav" aria-label="Navigasi utama">${navigation.map((item) => `<button type="button" data-section="${item.id}">${icon(item.icon)}<span>${item.label}</span></button>`).join("")}</nav>
-    <div class="appearance">${renderThemeControl()}</div>
+  app.innerHTML = `<header class="masthead">
+    <a class="brand" href="#main-content" aria-label="WuwaID Mobile, Beranda">
+      <svg viewBox="0 0 40 40" width="36" height="36" fill="currentColor" aria-hidden="true">
+        <path d="M1 22C9 26 11 4 25 7C38 10 33 24 26 20C31 20 31 14 26 14C18 14 17 39 1 22Z"/>
+        <path d="M4 27C23 39 17 12 28 24Q32 27 39 17C39 35 24 27 22 31Q12 37 4 27M11 4Q11 10 16 10Q11 10 11 16Q11 10 6 10Q11 10 11 4"/>
+      </svg>WuwaID
+    </a>
+    ${state.dashboard.mode === "mock" ? '<span class="simulation">Simulasi</span>' : ""}
+    ${renderThemeControl()}
   </header>
   <div class="workspace">
-    ${state.dashboard.mode === "mock" ? `<p class="mode-notice">${icon("info")}<span><strong>Mode simulasi.</strong> File game tidak diubah.</span></p>` : ""}
     <main id="main-content" tabindex="-1"></main>
-    <footer class="footer"><span>WuwaID Mobile</span><span>Proyek komunitas. Tidak berafiliasi dengan Kuro Games.</span></footer>
+    <nav class="app-nav" aria-label="Navigasi utama">
+      <button type="button" data-section="home">${icon("arrow")}Beranda</button>
+      <button type="button" data-section="customize">Studio UID${icon("arrow")}</button>
+      <button type="button" data-section="tools">Perawatan${icon("arrow")}</button>
+    </nav>
+    <footer>${state.dashboard.mode === "mock" ? "Simulasi tidak mengubah file game.<br>" : ""}Proyek komunitas, tidak berafiliasi dengan Kuro Games.</footer>
   </div>`;
 }
 
@@ -247,6 +275,7 @@ function render() {
   const previousMethod = content.querySelector<HTMLElement>("#access-setup")?.dataset.accessMethod;
   const nextMethod = state.dashboard.access.method;
   if (!sameSection) {
+    app.dataset.page = section;
     app.querySelector(".app-nav [aria-current]")?.removeAttribute("aria-current");
     app.querySelector(`.app-nav [data-section="${section}"]`)?.setAttribute("aria-current", "page");
   }
@@ -391,6 +420,16 @@ async function operate(operation: Operation, uidText?: string) {
   });
 }
 
+function closeOtherPanels(panel: HTMLDetailsElement) {
+  app.querySelectorAll<HTMLDetailsElement>(".ledger details[open]").forEach(item => {
+    if (item !== panel) item.open = false;
+  });
+}
+
+function reveal(panel: HTMLDetailsElement) {
+  panel.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "nearest" });
+}
+
 app.addEventListener("click", async (event) => {
   const themeButton = (event.target as Element).closest<HTMLButtonElement>("[data-theme-choice]");
   if (themeButton) {
@@ -401,6 +440,18 @@ app.addEventListener("click", async (event) => {
       notify("Tema hanya berlaku untuk sesi ini; gagal menyimpan preferensi.");
     }
     applyTheme();
+    closeAppearance(true);
+    return;
+  }
+  const summary = (event.target as Element).closest(".ledger summary");
+  if (summary) {
+    const panel = summary.closest("details")!;
+    if (!panel.open) {
+      closeOtherPanels(panel);
+      requestAnimationFrame(() => {
+        if (panel.isConnected && panel.open) reveal(panel);
+      });
+    }
     return;
   }
   const button = (event.target as Element).closest<HTMLElement>(
@@ -424,14 +475,15 @@ app.addEventListener("click", async (event) => {
     render();
   } else if (action === "access-setup") {
     if (section !== "home") {
-      section = "home";
-      inspectionRequested = false;
-      render();
+      navigate("home");
     }
     const setup = app.querySelector<HTMLDetailsElement>("#access-setup");
-    if (setup) setup.open = true;
-    setup?.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "start" });
-    setup?.focus({ preventScroll: true });
+    if (setup) {
+      closeOtherPanels(setup);
+      setup.open = true;
+      reveal(setup);
+      setup.focus({ preventScroll: true });
+    }
   } else if (action === "tools") {
     navigate("tools");
   } else if (action === "compatibility") {

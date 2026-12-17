@@ -1,76 +1,51 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T04:32:34Z",
+  "generatedAt": "2026-12-17T05:36:00Z",
   "title": "Design System: WuwaID Mobile",
   "extensions": {
     "breakpoints": [
-      { "name": "compact edges", "value": "350px" },
-      { "name": "bottom navigation", "value": "640px" },
-      { "name": "compact header", "value": "760px" }
+      { "name": "compact", "value": "359px" },
+      { "name": "tablet", "value": "600px" },
+      { "name": "landscape split", "value": "720px" },
+      { "name": "wide split", "value": "900px" }
     ],
     "motion": [
-      { "name": "file progress", "value": "160ms ease-out", "purpose": "Perubahan progres aktual; dinonaktifkan oleh reduced motion." }
+      { "name": "progress", "value": "180ms", "purpose": "Perubahan progres berkas sebenarnya." },
+      { "name": "open", "value": "200ms ease-out", "purpose": "Pemilih tema, pergantian metode dan dialog." }
     ],
     "shadows": [],
     "colorMeta": {
-      "accent": {
-        "role": "primary", "displayName": "Biru aksi", "canonical": "#365fc5",
-        "tonalRamp": ["#15213e", "#1c3162", "#28478f", "#365fc5", "#6487dc", "#94adea", "#c4d1f5", "#edf1fc"]
-      },
-      "canvas": { "role": "neutral", "displayName": "Putih", "canonical": "#ffffff" },
-      "ink": { "role": "neutral", "displayName": "Grafit", "canonical": "#202124" }
+      "accent": { "role": "primary", "displayName": "Hijau laut", "canonical": "#075a5e" },
+      "canvas": { "role": "neutral", "displayName": "Kertas", "canonical": "#fbf6e9" },
+      "ink": { "role": "neutral", "displayName": "Tinta", "canonical": "#123b46" }
     }
   },
   "components": [
     {
       "name": "Tindakan utama", "kind": "button", "refersTo": "button-primary",
-      "description": "Langkah berikutnya sesuai status, bukan promosi.",
+      "description": "Tindakan berikutnya sesuai kesiapan game dan terjemahan.",
       "html": "<button class='ds-primary' type='button'>Pasang terjemahan</button>",
-      "css": ".ds-primary{min-height:48px;padding:10px 16px;border:1px solid transparent;border-radius:8px;background:var(--accent,#365fc5);color:var(--on-accent,#fff);font:600 14px/1.5 Manrope,sans-serif;cursor:pointer}.ds-primary:hover{filter:brightness(1.08)}.ds-primary:focus-visible{outline:2px solid var(--focus,#365fc5);outline-offset:4px}.ds-primary:disabled{opacity:.45}"
+      "css": ".ds-primary{min-height:58px;width:100%;padding:12px 18px;border:0;border-radius:18px;background:var(--accent,#075a5e);color:var(--on-accent,#fff8e5);font:700 16px/1.5 'Plus Jakarta Sans',sans-serif;box-shadow:inset 0 0 0 4px var(--accent,#075a5e),inset 0 0 0 5px #ffebac77;cursor:pointer}"
     },
     {
-      "name": "Tindakan sekunder", "kind": "button",
-      "description": "Aksi bantu tanpa menambah penekanan utama.",
-      "html": "<button class='ds-secondary' type='button'>Perbaiki</button>",
-      "css": ".ds-secondary{min-height:48px;padding:10px 16px;border:1px solid var(--line,#e6e7eb);border-radius:8px;background:var(--surface,#fff);color:var(--ink,#202124);font:600 14px/1.5 Manrope,sans-serif;cursor:pointer}.ds-secondary:hover{background:var(--surface-soft,#f4f5f7)}.ds-secondary:focus-visible{outline:2px solid var(--focus,#365fc5);outline-offset:4px}"
-    },
-    {
-      "name": "Hapus", "kind": "button",
-      "description": "Tindakan destruktif tetap memerlukan konfirmasi.",
-      "html": "<button class='ds-danger' type='button'>Hapus terjemahan</button>",
-      "css": ".ds-danger{min-height:48px;padding:10px 16px;border:1px solid var(--danger,#b0323f);border-radius:8px;background:transparent;color:var(--danger,#b0323f);font:600 14px/1.5 Manrope,sans-serif;cursor:pointer}.ds-danger:focus-visible{outline:2px solid var(--focus,#365fc5);outline-offset:4px}"
+      "name": "Tujuan", "kind": "nav",
+      "description": "Burung kertas dan kompas muncul kembali pada halaman tujuan masing-masing.",
+      "html": "<nav class='ds-nav' aria-label='Tujuan'><button>Studio UID</button><button>Perawatan</button></nav>",
+      "css": ".ds-nav{display:flex;gap:12px}.ds-nav button{flex:1;aspect-ratio:1.59;text-align:left;padding:14px;border:0;border-radius:20px;background:#ffe6bf url('src/assets/crane.webp') center/cover;color:#522527;font:650 18px/1.12 Fraunces,Georgia,serif}.ds-nav button+button{background:#c6e7d9 url('src/assets/compass.webp') center/cover;color:#113c40}"
     },
     {
       "name": "Teks UID", "kind": "input", "refersTo": "input",
-      "description": "Draf terpisah dari nilai aktif.",
-      "html": "<label class='ds-field'>Teks UID<input class='ds-input' value='Rover Indonesia' maxlength='32'/></label>",
-      "css": ".ds-field{display:block;font:600 14px/1.55 Manrope,sans-serif;color:var(--ink,#202124)}.ds-input{display:block;margin-top:8px;max-width:100%;min-height:48px;padding:12px;border:1px solid var(--muted,#64676d);border-radius:8px;background:var(--surface,#fff);color:var(--ink,#202124);font:400 16px/1.55 Manrope,sans-serif}.ds-input:focus-visible{outline:2px solid var(--focus,#365fc5);outline-offset:4px}.ds-input[aria-invalid=true]{border-color:var(--danger,#b0323f)}"
-    },
-    {
-      "name": "Navigasi", "kind": "nav",
-      "description": "Tiga halaman dengan label tetap; aktif memakai bidang biru muda.",
-      "html": "<nav class='ds-nav' aria-label='Halaman contoh'><button aria-current='page'>Beranda</button><button>UID</button><button>Perawatan</button></nav>",
-      "css": ".ds-nav{display:flex;gap:8px}.ds-nav button{min-height:48px;padding:10px 15px;border:0;border-radius:8px;background:transparent;color:var(--muted,#64676d);font:600 14px/1.55 Manrope,sans-serif;cursor:pointer}.ds-nav button[aria-current]{background:var(--accent-soft,#edf1fc);color:var(--accent,#365fc5)}.ds-nav button:hover:not([aria-current]){background:var(--surface-soft,#f4f5f7)}.ds-nav button:focus-visible{outline:2px solid var(--focus,#365fc5);outline-offset:4px}"
-    },
-    {
-      "name": "Baris detail", "kind": "custom",
-      "description": "Detail sekunder dibuka sesuai kebutuhan, bukan ditumpuk sebagai kartu.",
-      "html": "<details class='ds-disclosure'><summary>Rilis terjemahan<svg viewBox='0 0 24 24' width='16' height='16' fill='none' aria-hidden='true'><path d='m6 9 6 6 6-6' stroke='currentColor' stroke-width='1.7'/></svg></summary><p>Untuk versi game yang didukung.</p></details>",
-      "css": ".ds-disclosure{border-bottom:1px solid var(--line,#e6e7eb);font:400 14px/1.55 Manrope,sans-serif;color:var(--ink,#202124)}.ds-disclosure summary{display:flex;align-items:center;justify-content:space-between;min-height:64px;list-style:none;cursor:pointer;font-weight:600}.ds-disclosure summary::-webkit-details-marker{display:none}.ds-disclosure[open] svg{transform:rotate(180deg)}.ds-disclosure summary:hover{color:var(--accent,#365fc5)}.ds-disclosure summary:focus-visible{outline:2px solid var(--focus,#365fc5);outline-offset:4px}.ds-disclosure p{margin:0;padding-bottom:20px;color:var(--muted,#64676d)}"
-    },
-    {
-      "name": "Pratinjau UID", "kind": "card",
-      "description": "Satu inset netral untuk membedakan draf dari data aktif.",
-      "html": "<div class='ds-preview'><span>Pratinjau</span><p>Rover Indonesia</p></div>",
-      "css": ".ds-preview{padding:16px;border-radius:12px;background:var(--surface-soft,#f4f5f7);color:var(--ink,#202124);font:400 12px/1.55 Manrope,sans-serif}.ds-preview span{color:var(--muted,#64676d)}.ds-preview p{margin:8px 0 0;font-size:24px;font-weight:600;line-height:1.4;letter-spacing:-.02em;overflow-wrap:anywhere}"
+      "description": "Draf terpisah dari nilai aktif dan bawaan.",
+      "html": "<label class='ds-field'>Teks UID<input value='Rover Indonesia' maxlength='32'/></label>",
+      "css": ".ds-field{display:block;font:700 14px/1.5 'Plus Jakarta Sans',sans-serif;color:var(--ink,#123b46)}.ds-field input{display:block;box-sizing:border-box;margin-top:8px;width:100%;padding:14px;border:1px solid var(--muted,#4d676a);border-radius:14px;background:var(--surface,#fffdf6);color:inherit;font:500 16px/1.5 'Plus Jakarta Sans',sans-serif}"
     }
   ],
   "narrative": {
-    "northStar": "Utilitas ringkas",
-    "overview": "Daftar rata kiri, satu status dan satu tindakan utama, detail dibuka sesuai kebutuhan. Tanpa hero promosi, orbit, atau kartu bertumpuk.",
-    "keyCharacteristics": ["Satu kolom", "Target kontrol 48 px", "Terang, gelap, sistem", "Teks langsung"],
-    "rules": [{ "name": "Datar", "body": "Garis dan permukaan netral menggantikan shadow.", "section": "elevation" }],
-    "dos": ["Bedakan draf dan data aktif.", "Pertahankan alasan kegagalan serta syarat izin.", "Gunakan ikon dan teks untuk status."],
-    "donts": ["Jangan tumpuk kartu atau mengulang status.", "Jangan jadikan dekorasi game sebagai kerangka utilitas."]
+    "northStar": "Buku bergambar di tepi laut",
+    "overview": "Panorama paus mengantar ke tindakan penerjemahan. Burung kertas dan kompas membuka Studio UID dan Perawatan.",
+    "keyCharacteristics": ["Ilustrasi siang dan malam", "Judul serif", "Navigasi bergambar", "Detail sesuai kebutuhan"],
+    "rules": [{ "name": "Keterbacaan", "body": "Tempatkan teks di area ilustrasi yang tenang.", "section": "typography" }],
+    "dos": ["Bedakan draf dan data aktif.", "Tampilkan syarat izin dan pesan kesalahan."],
+    "donts": ["Jangan tampilkan persentase tanpa progres berkas.", "Jangan meminta izin saat membuka panel."]
   }
 }

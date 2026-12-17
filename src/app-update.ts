@@ -83,22 +83,17 @@ export function renderAppUpdate(gameBusy: boolean, details: boolean): string {
   const size = status?.size ? `${(status.size / (1024 * 1024)).toFixed(1)} MiB` : "";
   const message = pending === "check" ? "Memeriksa pembaruan…"
     : status?.message || (version ? "" : status?.checked ? "Aplikasi sudah versi terbaru." : "Belum diperiksa.");
-  return `<section id="app-update" class="panel app-update-card" aria-labelledby="app-update-title">
-    <div class="app-update-head">
-      <span class="tool-icon">${icon("download")}</span>
-      <div class="app-update-copy">
-        <h2 id="app-update-title">Pembaruan aplikasi</h2>
-        <div role="status">
-          ${status?.currentVersion ? `<p class="muted">Terpasang ${esc(status.currentVersion)}</p>` : ""}
-          ${version ? `<p><strong>${esc(version)} tersedia${size ? ` · ${size}` : ""}</strong></p>` : ""}
-          ${message ? `<p class="muted">${esc(message)}</p>` : ""}
-        </div>
-        ${failure ? `<p class="app-update-error" role="alert">${esc(failure)}</p>` : ""}
-      </div>
-      <div class="actions">
-        <button type="button" class="btn btn-secondary" data-action="app-update-check" ${busy || !supported ? "disabled" : ""}>${icon("refresh")} Periksa</button>
-        ${supported && version ? `<button type="button" class="btn btn-primary" data-action="${status?.ready ? "app-update-install" : "app-update-download"}" ${busy ? "disabled" : ""}>${icon(status?.ready ? "external" : "download")} ${status?.ready ? "Pasang pembaruan" : "Unduh APK"}</button>` : ""}
-      </div>
+  return `<section id="app-update" class="utility app-update-card" aria-labelledby="app-update-title">
+    <h2 id="app-update-title">${icon("download")}Pembaruan aplikasi</h2>
+    <div role="status">
+      ${status?.currentVersion ? `<p class="muted">Terpasang ${esc(status.currentVersion)}</p>` : ""}
+      ${version ? `<p><strong>${esc(version)} tersedia${size ? ` · ${size}` : ""}</strong></p>` : ""}
+      ${message ? `<p class="muted">${esc(message)}</p>` : ""}
+    </div>
+    ${failure ? `<p class="app-update-error" role="alert">${esc(failure)}</p>` : ""}
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" data-action="app-update-check" ${busy || !supported ? "disabled" : ""}>${icon("refresh")} Periksa</button>
+      ${supported && version ? `<button type="button" class="btn btn-primary" data-action="${status?.ready ? "app-update-install" : "app-update-download"}" ${busy ? "disabled" : ""}>${icon(status?.ready ? "external" : "download")} ${status?.ready ? "Pasang pembaruan" : "Unduh APK"}</button>` : ""}
     </div>
     ${progress ? `<div class="progress-card" id="app-update-progress"><div class="progress-line">${icon("refresh")}<strong role="status">${esc(progress.label)}</strong><span class="progress-percent" aria-hidden="true">${progress.percent}%</span></div><div class="progress-track" role="progressbar" aria-label="Progres pembaruan aplikasi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.percent}"><span class="progress-fill" style="transform: scaleX(${progress.percent / 100})"></span></div></div>` : ""}
   </section>`;

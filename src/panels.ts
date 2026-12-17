@@ -40,17 +40,18 @@ export function renderAccess(state: UiState): string {
     ? "Android 8+ di profil utama. Perlu aplikasi dan server AxManager 3.0.0+. Hubungkan ulang setiap aplikasi dibuka."
     : d.access.method === "shizuku" ? "Aktifkan layanan Shizuku, lalu berikan izin untuk WuwaID Mobile."
       : "Hanya untuk perangkat yang sudah di-root. Izin diminta melalui pengelola root.";
-  return `<details id="access-setup" class="list-disclosure access-panel" tabindex="-1" data-access-method="${d.access.method}" aria-busy="${state.busy}">
-    <summary id="access-title"><span class="summary-label">${icon("shield")}Akses file</span><span class="summary-value">${ACCESS_LABELS[d.access.method]}${access.ready ? `<span class="connection-state">Terhubung</span>` : ""}</span>${icon("chevron")}</summary>
+  return `<details id="access-setup" tabindex="-1" data-access-method="${d.access.method}" aria-busy="${state.busy}">
+    <summary id="access-title">${icon("shield")}<span>Akses${icon("chevron")}</span>
+      <small>${ACCESS_LABELS[d.access.method]}</small>
+    </summary>
     <div class="disclosure-body">
-    <p class="field-label">Metode akses</p>
-    <div class="access-methods" role="group" tabindex="-1" aria-label="Metode akses">${methods}</div>
-    <div class="access-details">
-      ${statusBadge(access.label, access.ready ? "good" : checked ? "warning" : d.checks.access.status === "error" ? "danger" : "neutral")}
-      ${access.detail ? `<p>${esc(access.detail)}</p>` : ""}
-      <div class="actions">${actions}${button("check-access", `${icon("refresh")} Periksa akses`, state.busy, "text-button")}</div>
-      <p class="access-note">${methodHelp}</p>
-    </div>
+      <div class="access-methods" role="group" tabindex="-1" aria-label="Metode akses">${methods}</div>
+      <div class="access-details">
+        ${statusBadge(access.label, access.ready ? "good" : checked ? "warning" : d.checks.access.status === "error" ? "danger" : "neutral")}
+        ${access.detail ? `<p>${esc(access.detail)}</p>` : ""}
+        <p class="muted">${methodHelp}</p>
+        <div class="actions">${actions}${button("check-access", `${icon("refresh")} Periksa akses`, state.busy, "text-button")}</div>
+      </div>
     </div>
   </details>`;
 }
@@ -71,9 +72,10 @@ export function uidValidation(state: UiState): string {
 
 export function renderCustomize(state: UiState): string {
   const d = state.dashboard;
-  const heading = `<header class="page-heading"><h1>Tampilan UID</h1><p>Hanya mengubah teks tampilan, bukan UID akun.</p></header>`;
+  const heading = `<header class="page-heading"><h1>Studio UID</h1>
+    <p>Ubah teks yang tampil di game, bukan UID akun.</p></header>`;
   if (d.checks.bootstrap.status !== "ready") return `${heading}<p class="muted">${esc(checkLabel(d.checks.bootstrap))}</p>`;
-  if (!d.uidAvailable) return `${heading}<section class="empty-state"><h2>Perlu Android</h2><p class="muted">Buka aplikasi Android untuk mengatur tampilan UID.</p><button type="button" class="text-button" data-section="home">Kembali ke Beranda</button></section>`;
+  if (!d.uidAvailable) return `${heading}<p>Buka aplikasi Android untuk mengatur tampilan UID.</p>`;
   const status = readiness(d);
   const checked = d.checks.storage.status === "ready";
   const original = checked ? d.uid.original || "UID asli game" : checkLabel(d.checks.storage);
@@ -88,22 +90,28 @@ export function renderCustomize(state: UiState): string {
           : d.checks.release.status === "error" ? button("release", "Periksa rilis", state.busy) : "";
   const validation = uidValidation(state);
   return `${heading}
-    ${!status.ready ? `<div class="uid-notice">${icon("info")}<div><strong>${esc(status.label)}</strong>${status.detail ? `<p class="muted uid-gate">${esc(status.detail)}</p>` : ""}</div>${next}</div>` : ""}
-      <section class="uid-editor" aria-label="Atur teks UID">
-        <form id="uid-form">
-          <label class="field-label" for="uid-input">Teks UID</label>
-          <input class="uid-input" id="uid-input" name="customUid" type="text" maxlength="${UID_MAX_LENGTH}" value="${esc(state.uidDraft)}" placeholder="Rover Indonesia" autocomplete="off" spellcheck="false" aria-invalid="${!!validation}" aria-describedby="uid-help uid-validation" ${state.busy ? "disabled" : ""}/>
-          <div class="uid-input-meta"><span id="uid-help">Maksimal ${UID_MAX_LENGTH} karakter</span><span id="uid-count">${state.uidDraft.length}/${UID_MAX_LENGTH}</span></div>
-          <p class="uid-validation" id="uid-validation" aria-live="polite">${esc(validation)}</p>
-          <div class="uid-preview-block" aria-labelledby="uid-title">
-            <h2 id="uid-title">Pratinjau</h2>
-            <p class="uid-display" id="uid-preview">${esc(draft || current)}</p>
-            <p class="uid-preview-note">Bukan replika tampilan dalam game.</p>
-          </div>
-          <dl class="uid-info"><div><dt>Aktif di game</dt><dd id="uid-active">${esc(current)}</dd></div><div><dt>Bawaan</dt><dd>${esc(original)}</dd></div></dl>
-          <div class="actions"><button class="btn btn-primary" id="apply-uid" type="submit" ${canApply ? "" : "disabled"}>${icon("check")} Terapkan UID</button>${button("restore-uid", "Pulihkan bawaan", !canCustomize || d.uid.custom === null, "text-button")}</div>
-        </form>
-      </section>`;
+    <section class="identity" aria-labelledby="uid-title">
+      <h2 id="uid-title">Pratinjau</h2>
+      <p id="uid-preview">${esc(draft || current)}</p>
+    </section>
+    <form id="uid-form">
+      <div class="field-header">
+        <label for="uid-input">Teks UID</label>
+        <span id="uid-count">${state.uidDraft.length}/${UID_MAX_LENGTH}</span>
+      </div>
+      <input id="uid-input" name="customUid" type="text" maxlength="${UID_MAX_LENGTH}" value="${esc(state.uidDraft)}"
+        placeholder="Rover Indonesia" autocomplete="off" spellcheck="false" aria-invalid="${!!validation}"
+        aria-describedby="uid-count uid-validation" ${state.busy ? "disabled" : ""}/>
+      <p class="field-error" id="uid-validation" aria-live="polite">${esc(validation)}</p>
+      ${!status.ready ? `<div class="notice"><strong>${esc(status.label)}</strong>
+        ${status.detail ? `<p class="uid-gate">${esc(status.detail)}</p>` : ""}${next}</div>` : ""}
+      <button class="btn btn-primary" id="apply-uid" type="submit" ${canApply ? "" : "disabled"}>${icon("check")}Terapkan UID</button>
+    </form>
+    <dl class="uid-info">
+      <div class="info-row"><dt>Aktif di game</dt><dd id="uid-active">${esc(current)}</dd></div>
+      <div class="info-row"><dt>Bawaan</dt><dd>${esc(original)}</dd></div>
+    </dl>
+    ${button("restore-uid", `${icon("refresh")} Pulihkan bawaan`, !canCustomize || d.uid.custom === null, "text-button")}`;
 }
 
 function currentScenario(state: UiState): Scenario | null {
@@ -154,18 +162,38 @@ export function renderTools(state: UiState): string {
   if (d.uidAvailable && checked) entries.push(["Tampilan UID", d.uid.custom ?? d.uid.original]);
   if (d.patch.message) entries.push(["Pemasangan", d.patch.message]);
   const selected = currentScenario(state);
-  return `<header class="page-heading"><h1>Perawatan</h1><p>Pemulihan, diagnostik, dan pembaruan aplikasi.</p></header>
-    <section class="health-banner" aria-labelledby="health-title">${icon(status.ready ? "shield" : "info")}<div><h2 id="health-title">${esc(status.label)}</h2>${status.detail ? `<p class="muted">${esc(status.detail)}</p>` : ""}</div>${statusAction}</section>
-    <div class="tools-grid">
-      <section class="panel maintenance-panel" aria-label="Pengelolaan terjemahan">
-        <div class="tool-row"><span class="tool-icon">${icon("shield")}</span><div class="tool-copy"><h2>${migrating ? "Migrasi versi lama" : "Perbaiki pemasangan"}</h2><p class="muted">${d.patch.recoveryPending ? "Lanjutkan transaksi yang tertunda." : migrating ? "Pakai berkas terverifikasi tanpa unduh ulang." : "Pulihkan berkas terjemahan yang bermasalah."}</p></div><div class="actions">${button("repair", migrating ? "Migrasikan" : "Perbaiki", !canRepair)}</div></div>
-        ${d.patch.installed && status.ready ? `<div class="tool-row"><span class="tool-icon">${icon("refresh")}</span><div class="tool-copy"><h2>Pasang ulang</h2><p class="muted">Unduh dan pasang paket terjemahan lagi.</p></div><div class="actions">${button("install", "Pasang ulang", state.busy)}</div></div>` : ""}
-        <div class="tool-row"><span class="tool-icon">${icon("download")}</span><div class="tool-copy"><h2>Diagnostik</h2><p class="muted">Untuk meminta bantuan. UID disamarkan.</p></div><div class="actions">${button("save-diagnostics", "Simpan laporan", state.busy)}${button("share-diagnostics", "Bagikan", state.busy, "text-button")}</div></div>
-        <div class="tool-row tool-destructive"><span class="tool-icon">${icon("trash")}</span><div class="tool-copy"><h2>Hapus terjemahan</h2><p class="muted">Hanya berkas kelolaan WuwaID yang dihapus. File asli game tetap utuh.</p></div><div class="actions">${button("uninstall", "Hapus terjemahan", state.busy || !d.patch.installed || !canUninstall, "btn btn-danger")}</div></div>
-      </section>
-      <aside class="tools-aside">
-        <details id="technical-details" class="list-disclosure technical-details"><summary id="technical-summary"><span class="summary-label">${icon("info")}Detail teknis</span>${icon("chevron")}</summary><dl class="info-list disclosure-body">${entries.map(([name, value]) => `<div class="info-row"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl></details>
-        ${d.mode === "mock" ? `<section class="panel scenario-panel"><label class="field-label" for="scenario-select">Skenario simulasi</label><p>Coba berbagai kondisi tanpa mengubah file game.</p><select class="select" id="scenario-select" ${state.busy ? "disabled" : ""}><option value="" disabled ${selected === null ? "selected" : ""}>Pilih skenario</option>${scenarios.map(scenario => `<option value="${scenario.id}" ${selected === scenario.id ? "selected" : ""}>${scenario.label}</option>`).join("")}</select></section>` : ""}
-      </aside>
-    </div>`;
+  const repair = migrating ? "Migrasikan" : d.patch.recoveryPending ? "Pulihkan" : "Perbaiki";
+  return `<header class="page-heading"><h1>Perawatan</h1></header>
+    <section class="maintenance" aria-label="Pengelolaan terjemahan">
+      <div class="health">
+        <h2>${esc(status.label)}</h2>
+        ${checked && d.patch.installed ? `<p>${esc(d.patch.version)}</p>` : ""}
+        ${statusAction}
+      </div>
+      ${status.detail ? `<p class="guidance">${esc(status.detail)}</p>` : ""}
+      <div class="actions">
+        ${button("repair", `${icon("tools")} ${repair}`, !canRepair, canRecover ? "btn btn-primary" : "btn btn-secondary")}
+        ${d.patch.installed && status.ready ? button("install", `${icon("download")} Pasang ulang`, state.busy) : ""}
+        ${button("uninstall", `${icon("trash")} Hapus terjemahan`, state.busy || !d.patch.installed || !canUninstall, "text-button danger")}
+      </div>
+    </section>
+    <section class="utility" aria-labelledby="diagnostics-title">
+      <h2 id="diagnostics-title">${icon("report")}Diagnostik</h2>
+      <p class="muted">UID disamarkan dalam laporan.</p>
+      <div class="actions">
+        ${button("save-diagnostics", `${icon("download")} Simpan laporan`, state.busy)}
+        ${button("share-diagnostics", `${icon("share")} Bagikan`, state.busy, "text-button")}
+      </div>
+      <details id="technical-details" class="technical-details">
+        <summary id="technical-summary">Detail teknis${icon("chevron")}</summary>
+        <dl>${entries.map(([name, value]) => `<div class="info-row"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>
+      </details>
+    </section>
+    ${d.mode === "mock" ? `<section class="utility scenario-panel">
+      <label for="scenario-select">Skenario simulasi</label>
+      <select id="scenario-select" ${state.busy ? "disabled" : ""}>
+        <option value="" disabled ${selected === null ? "selected" : ""}>Pilih skenario</option>
+        ${scenarios.map(scenario => `<option value="${scenario.id}" ${selected === scenario.id ? "selected" : ""}>${scenario.label}</option>`).join("")}
+      </select>
+    </section>` : ""}`;
 }

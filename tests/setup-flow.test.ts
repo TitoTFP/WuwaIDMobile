@@ -509,3 +509,58 @@ it("retries bootstrap independently and keeps provider switches silent and guard
   await vi.waitFor(() => expect(document.activeElement?.id).toBe("access-setup"));
   expect(backend.inspect).not.toHaveBeenCalled();
 });
+
+it("opens only the selected Home detail and leaves permission and file checks explicit", async () => {
+  await mount();
+  await idle();
+  const opened = () => [...document.querySelectorAll(".ledger details[open]")].map(item => item.id);
+  click("#readiness-title");
+  expect(opened()).toEqual(["readiness-details"]);
+  click("#release-title");
+  expect(opened()).toEqual(["release-panel"]);
+  click("#access-title");
+  expect(opened()).toEqual(["access-setup"]);
+  click("#access-title");
+  expect(opened()).toEqual([]);
+  expect(backend.run).not.toHaveBeenCalled();
+  expect(backend.inspect).not.toHaveBeenCalled();
+});
+
+it("closes the theme selector on Escape, outside focus and selection without changing pages", async () => {
+  await mount();
+  await idle();
+  const appearance = document.querySelector<HTMLDetailsElement>(".appearance")!;
+  const summary = appearance.querySelector("summary")!;
+  summary.click();
+  expect(appearance.open).toBe(true);
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  expect(appearance.open).toBe(false);
+  expect(document.activeElement).toBe(summary);
+  summary.click();
+  document.querySelector<HTMLElement>("#access-title")!.focus();
+  expect(appearance.open).toBe(false);
+  summary.click();
+  click('[data-theme-choice="dark"]');
+  expect(appearance.open).toBe(false);
+  expect(document.querySelector('[data-theme-choice="dark"]')?.getAttribute("aria-pressed")).toBe("true");
+  expect(document.querySelector("#app")?.getAttribute("data-page")).toBe("home");
+});
+
+it("keeps the UID draft across both illustrated destinations and the return to Home", async () => {
+  await mount();
+  await idle();
+  go("customize");
+  await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>("#uid-input")?.disabled).toBe(false));
+  const input = document.querySelector<HTMLInputElement>("#uid-input")!;
+  input.value = "Rover Indonesia";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  go("tools");
+  expect(document.querySelector("#app")?.getAttribute("data-page")).toBe("tools");
+  go("home");
+  expect(document.querySelector("#translation-board")).not.toBeNull();
+  go("customize");
+  expect(document.querySelector("#uid-preview")?.textContent).toBe("Rover Indonesia");
+  expect(document.querySelector('[aria-current="page"]')?.textContent).toBe("Studio UID");
+  expect(backend.inspect).toHaveBeenCalledTimes(1);
+  expect(backend.run).not.toHaveBeenCalled();
+});

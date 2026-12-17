@@ -8,8 +8,8 @@ export function escapeHtml(value: string): string {
   );
 }
 const paths: Record<string, string> = {
-  translate: '<path d="M3 5h12M9 3v2m4 0c-1 6-4 9-9 12m1-9c2 4 4 6 8 8m1 5 4-11 4 11m-6-4h4"/>',
-  home: '<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>',
+  report: '<path d="M6 3h9l4 4v14H5V3zM14 3v5h5M8 12h8m-8 4h5"/>',
+  share: '<circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7-5M8 13l7 5"/>',
   tools: '<path d="m14 6 4 4 3-3a7 7 0 0 1-9 9l-6 6-4-4 6-6a7 7 0 0 1 9-9z"/>',
   arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
@@ -19,7 +19,6 @@ const paths: Record<string, string> = {
   shield:
     '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/>',
   box: '<path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/>',
-  id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M6 15c.8-2.2 4.2-2.2 5 0m3-5h4m-4 4h4"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
   alert: '<path d="M12 3 2.8 20h18.4L12 3ZM12 9v4m0 3h.01"/>',
   pending: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',

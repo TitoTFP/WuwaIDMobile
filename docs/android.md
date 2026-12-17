@@ -73,12 +73,12 @@ Output berada di `src-tauri/gen/android/app/build/outputs/apk/`. CI membangun AR
 ### Instalasi dan migrasi
 
 1. Pasang Global (`com.kurogame.wutheringwaves.global`) atau Galaxy Store (`com.kurogame.wutheringwaves.samsung`); selesaikan resource game dan paket bahasa Inggris.
-2. Buka kartu **Akses game** di Beranda. Shizuku menampilkan Unduh/Buka serta Izinkan langsung di kartu; permintaan izin hanya aktif setelah layanan terdeteksi. Server Shizuku tetap memerlukan API 12+. Root hanya untuk perangkat yang sudah di-root: aplikasi tidak melakukan root dan meminta `su` hanya melalui **Izinkan root**, bukan saat membuka aplikasi/refresh. Untuk AxManager, ikuti [setup berikut](#akses-axmanager).
+2. Buka panel **Akses** di Beranda. Shizuku menampilkan Unduh/Buka serta Izinkan langsung di panel; permintaan izin hanya aktif setelah layanan terdeteksi. Server Shizuku tetap memerlukan API 12+. Root hanya untuk perangkat yang sudah di-root: aplikasi tidak melakukan root dan meminta `su` hanya melalui **Izinkan root**, bukan saat membuka aplikasi/refresh. Untuk AxManager, ikuti [setup berikut](#akses-axmanager).
 3. Pilih **Periksa file game**, lalu **Pasang terjemahan** saat siap. Game dihentikan sebelum perubahan berkas. Pilihan akses disimpan; Root/AxManager memerlukan koneksi ulang secara eksplisit setelah aplikasi/service dimulai ulang. Izin tersimpan bukan bukti sesi aktif. Tidak ada fallback otomatis atau pergantian metode selama operasi.
 
 Setelah membuka pengaturan/manager dari WuwaIDMobile, kembali ke aplikasi memicu pemeriksaan status pasif sekali. Jika operasi atau updater sedang aktif, pemeriksaan ditunda sampai selesai; tidak ada permintaan izin, reconnect, atau pemilihan metode otomatis. **Periksa akses** tetap tersedia untuk pemeriksaan manual. Setup memakai pesan menunggu tanpa persentase; persentase hanya muncul ketika operasi berkas mengirim progres nyata.
 
-Pemeriksaan otomatis dan tombol **Periksa akses** memakai `wuwa_access_status`: hanya membaca paket, Binder, dan izin yang tersedia, tanpa memulai service atau memindai file game. Jika izin Shizuku sudah ada tetapi service belum tersambung, pilih **Hubungkan Shizuku**. Untuk memeriksa file dan terjemahan, pilih **Periksa file game** atau tombol **Periksa ulang perangkat** di Beranda.
+Pemeriksaan otomatis dan tombol **Periksa akses** memakai `wuwa_access_status`: hanya membaca paket, Binder, dan izin yang tersedia, tanpa memulai service atau memindai file game. Jika izin Shizuku sudah ada tetapi service belum tersambung, pilih **Hubungkan Shizuku**. Untuk memeriksa file dan terjemahan, pilih **Periksa file game** atau **Game → Periksa ulang** di Beranda.
 
 Jika kedua paket terpasang, pilih resource Global yang siap, lalu Galaxy Store, lalu paket terpasang pertama. Paket aktif dibekukan selama sesi.
 
@@ -89,7 +89,7 @@ Upgrade versi sebelum Tauri memakai APK release dengan package/key yang sama; ja
 - Shell dan navigasi tampil sebelum IPC selesai. `wuwa_bootstrap` hanya membaca metadata paket game dan pilihan akses tersimpan; tanpa Binder manager, shell, atau berkas game.
 - `wuwa_release` mengambil rilis PAK secara independen. Kegagalan jaringan tidak menahan status akses atau pemeriksaan storage; **Periksa rilis** mengulanginya.
 - Setelah bootstrap, `wuwa_access_status` memeriksa akses secara pasif di latar belakang. Tidak meminta izin, mengikat service baru, atau mencari root otomatis.
-- `wuwa_inspect` memindai resource, kepemilikan patch, dan UID saat pengguna meminta pemeriksaan file/perangkat atau membuka UID/Perawatan dengan akses tersedia. Hasil permintaan koneksi/izin eksplisit juga dapat menyertakan status inspeksi. Tidak mengambil rilis jaringan. Beranda tidak memulai pemindaian otomatis.
+- `wuwa_inspect` memindai resource, kepemilikan patch, dan UID saat pengguna meminta pemeriksaan file/perangkat atau membuka **Studio UID** atau **Perawatan** dengan akses tersedia. Hasil permintaan koneksi/izin eksplisit juga dapat menyertakan status inspeksi. Tidak mengambil rilis jaringan. Beranda tidak memulai pemindaian otomatis.
 - Setiap tahap memiliki status `not_checked`, `loading`, `ready`, atau `error`. Belum diperiksa/gagal bukan bukti game, izin, resource, atau patch tidak ada. Mutasi terkunci sampai prasyaratnya terverifikasi.
 - Pemilihan metode dan buka game hanya memperbarui status akses. Hasil rilis tidak menimpa hasil inspeksi, dan perubahan metode/kehilangan akses membatalkan status storage lama. Tidak ada retry penuh otomatis setelah kegagalan.
 - Permintaan inspeksi dari perpindahan halaman digabungkan; hasil inspeksi yang sudah selesai tidak dipindai ulang oleh antrean navigasi lama. Status gagal tidak menampilkan centang siap atau UID aktif dari hasil lama. Waktu **Diperiksa** hanya berubah setelah respons inspeksi storage, bukan pemeriksaan akses pasif.
@@ -113,7 +113,9 @@ Berkas resmi game tidak ditimpa. Mutasi dibatasi pada path WuwaID di versi resou
 
 ### UID kustom
 
-Teks maksimal **32 unit UTF-16**; spasi tepi dipangkas. Input kosong, karakter kontrol, dan pemisah baris ditolak. Ini mengganti teks tampilan, bukan UID akun. Pemasangan biasa menyalin PAK utuh; UID kustom mengubah salinan privat lalu mengemas ulang PAK. Tombol **Pulihkan** mengembalikan PAK rilis asli dan format UID bawaan game. UID contoh di browser bukan data akun.
+Pilih **Studio UID** di Beranda. Ketik draf, periksa pratinjau, lalu pilih **Terapkan UID**. Draf tidak mengubah nilai **Aktif di game** sampai operasi berhasil.
+
+Teks maksimal **32 unit UTF-16**; spasi tepi dipangkas. Input kosong, karakter kontrol, dan pemisah baris ditolak. Ini mengganti teks tampilan, bukan UID akun. Pemasangan biasa menyalin PAK utuh; UID kustom mengubah salinan privat lalu mengemas ulang PAK. Tombol **Pulihkan bawaan** mengembalikan PAK rilis asli dan format UID bawaan game. UID contoh di browser bukan data akun.
 
 ### Pembaruan aplikasi
 
@@ -125,10 +127,10 @@ Sebelum membuka installer, periksa nama aset, ukuran/SHA-256, package `com.titot
 
 **AxManager direkomendasikan** dan menjadi default instalasi baru pada Android API 26+ di user utama (user 0), termasuk ketika manager belum terpasang. Android API 24–25 dan profil sekunder memakai default Shizuku; minimum SDK aplikasi tidak berubah. Pilihan tersimpan selalu dipertahankan. Upgrade dari versi lama tanpa pilihan tersimpan tetap memakai Shizuku: aplikasi membedakan instalasi baru dari upgrade melalui `PackageInfo.firstInstallTime` dan `lastUpdateTime`, lalu menyimpan pilihan awal di `storage-access`. Tidak ada pemilihan berdasarkan manager/layanan yang sedang aktif ataupun fallback otomatis.
 
-1. Buka **Akses game** di Beranda. Jika belum terpasang, pilih **Unduh AxManager** untuk membuka [rilis resmi](https://github.com/fahrez182/AxManager/releases) di browser. Jika sudah terpasang tetapi tidak terdeteksi, periksa pengaturan AX-Stealth di AxManager.
+1. Buka **Akses** di Beranda. Jika belum terpasang, pilih **Unduh AxManager** untuk membuka [rilis resmi](https://github.com/fahrez182/AxManager/releases) di browser. Jika sudah terpasang tetapi tidak terdeteksi, periksa pengaturan AX-Stealth di AxManager.
 2. Gunakan aplikasi **serta server** AxManager 3.0.0/versionCode 30000 atau lebih baru. AxManager 1.x/2.x tidak didukung. Setelah update APK AxManager, mulai ulang servernya. Metode ini hanya mendukung Android 8+ dan user utama, bukan profil sekunder/work profile.
 3. Aktifkan server AxManager, kembali ke WuwaID Mobile, lalu pilih **Hubungkan** dan izinkan **Allow all the time**. Refresh tidak meminta izin. Gunakan Hubungkan lagi setiap aplikasi dibuka atau server dimulai ulang.
-4. Untuk memakai metode lain, pilih **Shizuku** atau **Root** di kartu **Akses game** dan berikan izinnya secara eksplisit. Penolakan izin atau koneksi putus tidak mengubah metode terpilih.
+4. Untuk memakai metode lain, pilih **Shizuku** atau **Root** di panel **Akses** dan berikan izinnya secara eksplisit. Penolakan izin atau koneksi putus tidak mengubah metode terpilih.
 
 Backend memakai [Axeron-API `axsh`/`aidl` 3.0.0](https://github.com/fahrez182/Axeron-API/tree/3.0.0):
 

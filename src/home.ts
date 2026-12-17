@@ -26,6 +26,7 @@ export function renderHome(state: UiState, bootstrapBusy = false, operation: { l
     ? { action: "install", label: "Perbarui terjemahan", symbol: "download" }
     : { action: "launch_game", label: "Buka game", symbol: "external" };
 
+  const game = !d.game.installed ? "Tidak ada" : d.game.version || "Terdeteksi";
   const rows: { title: string; value: string; symbol: string; tone: StatusTone }[] = [
     { title: "Wuthering Waves", symbol: "game", value: bootstrap.status !== "ready" ? checkLabel(bootstrap)
       : !d.platformSupported ? "Perlu Android" : !d.game.installed ? "Belum terpasang"
@@ -40,31 +41,52 @@ export function renderHome(state: UiState, bootstrapBusy = false, operation: { l
   ];
   const primaryDisabled = primary?.action === "bootstrap" ? bootstrapBusy
     : busy || (primary?.action === "release" && release.status === "loading");
-  return `<header class="page-heading"><h1>Terjemahan</h1><p>Wuthering Waves dalam Bahasa Indonesia</p></header>
-    <section id="translation-board" class="translation-summary" tabindex="-1" aria-labelledby="translation-title">
-      ${operation ? `<h2 id="translation-title" class="sr-only">Progres operasi</h2>${renderProgress(operation.label, operation.progress)}` : `
-      <div class="translation-state"><span class="state-icon ${status.ready ? "good" : "neutral"}">${icon(status.ready ? "check" : "info")}</span><div><h2 id="translation-title" role="status">${esc(status.label)}</h2>
-        ${status.detail ? `<p class="status-detail">${esc(status.detail)}</p>` : ""}
-        ${checked && d.patch.installed ? `<p class="installed-version">${esc(d.patch.version)}</p>` : ""}</div></div>`}
-      ${primary ? `<button type="button" class="btn btn-primary primary-action" data-action="${primary.action}" ${primaryDisabled ? "disabled" : ""}>${icon(primary.symbol)}${primary.label}</button>` : ""}
-    </section>
-    <div class="home-list">
-      ${renderAccess(state)}
-      <details id="readiness-details" class="list-disclosure" tabindex="-1">
-        <summary id="readiness-title"><span class="summary-label">${icon("game")}Kesiapan game</span>${icon("chevron")}</summary>
-        <div class="disclosure-body"><div class="readiness-list">${rows.map(row => `<div class="readiness-row ${row.tone}"><span class="readiness-icon">${icon(row.symbol)}</span><div><h3>${row.title}</h3><p>${esc(row.value)}</p></div><span class="readiness-result" aria-label="${row.tone === "good" ? "Siap" : row.tone === "neutral" ? "Belum diketahui" : "Perlu perhatian"}">${icon(row.tone === "good" ? "check" : row.tone === "neutral" ? "pending" : "alert")}</span></div>`).join("")}</div>
-        ${d.platformSupported && bootstrap.status === "ready" ? `<button class="text-button" type="button" data-action="refresh" ${busy ? "disabled" : ""}>${icon("refresh")}Periksa ulang</button>` : ""}</div>
-      </details>
-      <details id="release-panel" class="list-disclosure" tabindex="-1">
-        <summary id="release-title"><span class="summary-label">${icon("box")}Rilis terjemahan</span><span class="summary-value">${esc(d.release?.tag ?? checkLabel(release))}</span>${icon("chevron")}</summary>
-        <div class="disclosure-body"><dl class="info-list">
-          <div class="info-row"><dt>Terbaru</dt><dd>${esc(d.release?.tag ?? checkLabel(release))}</dd></div>
+  return `<section id="translation-board" tabindex="-1" aria-labelledby="translation-title">
+    <p class="game-title">Wuthering Waves</p>
+    <h1 id="translation-title">Bahasa Indonesia</h1>
+    ${operation ? renderProgress(operation.label, operation.progress) : `
+      <div class="translation-state" role="status">
+        ${icon(status.ready ? "check" : "info")}
+        <span>${esc(status.label)}${checked && d.patch.installed ? ` · ${esc(d.patch.version)}` : ""}</span>
+      </div>
+      ${status.detail ? `<p class="guidance">${esc(status.detail)}</p>` : ""}
+      ${primary ? `<button type="button" class="btn btn-primary primary-action" data-action="${primary.action}" ${primaryDisabled ? "disabled" : ""}>
+        ${icon(primary.symbol)}${primary.label}
+      </button>` : ""}
+    `}
+  </section>
+  <div class="ledger">
+    ${renderAccess(state)}
+    <details id="readiness-details" tabindex="-1">
+      <summary id="readiness-title">${icon("game")}<span>Game${icon("chevron")}</span>
+        <small>${esc(bootstrap.status === "ready" ? game : checkLabel(bootstrap))}</small>
+      </summary>
+      <div class="disclosure-body">
+        ${rows.map(row => `<div class="readiness-row ${row.tone}">
+          ${icon(row.symbol)}<div><h3>${row.title}</h3><p>${esc(row.value)}</p></div>
+          ${icon(row.tone === "good" ? "check" : row.tone === "neutral" ? "pending" : "alert")}
+        </div>`).join("")}
+        ${d.platformSupported && bootstrap.status === "ready" ? `<button class="text-button" type="button" data-action="refresh" ${busy ? "disabled" : ""}>${icon("refresh")}Periksa ulang</button>` : ""}
+      </div>
+    </details>
+    <details id="release-panel" tabindex="-1">
+      <summary id="release-title">${icon("box")}<span>Rilis${icon("chevron")}</span>
+        <small>${esc(d.release?.tag ?? checkLabel(release))}</small>
+      </summary>
+      <div class="disclosure-body">
+        <dl>
+          <div class="info-row"><dt>Rilis terjemahan</dt><dd>${esc(d.release?.tag ?? checkLabel(release))}</dd></div>
           <div class="info-row"><dt>Untuk game</dt><dd>${d.release ? esc(`${d.release.gameVersion.split(".").slice(0, 2).join(".")}.x`) : "Belum diketahui"}</dd></div>
           ${checked && d.patch.installed ? `<div class="info-row"><dt>Terpasang</dt><dd>${esc(d.patch.version)}</dd></div>` : ""}
         </dl>
         ${release.status === "error" ? `<p class="field-error">${esc(release.error ?? "Rilis gagal dimuat.")}</p>` : ""}
-        <div class="actions"><button type="button" class="text-button" data-action="release" ${busy || release.status === "loading" ? "disabled" : ""}>${icon("refresh")}Periksa rilis</button>
-        ${d.release?.htmlUrl ? d.mode === "native" ? `<button type="button" class="text-button" data-action="release-notes" ${busy || !d.platformSupported ? "disabled" : ""}>Catatan rilis${icon("external")}</button>` : `<a class="text-button" href="${esc(d.release.htmlUrl)}" target="_blank" rel="noopener noreferrer">Catatan rilis${icon("external")}</a>` : ""}</div></div>
-      </details>
-    </div>`;
+        <div class="actions">
+          <button type="button" class="text-button" data-action="release" ${busy || release.status === "loading" ? "disabled" : ""}>${icon("refresh")}Periksa rilis</button>
+          ${d.release?.htmlUrl ? d.mode === "native"
+            ? `<button type="button" class="text-button" data-action="release-notes" ${busy || !d.platformSupported ? "disabled" : ""}>Catatan rilis${icon("external")}</button>`
+            : `<a class="text-button" href="${esc(d.release.htmlUrl)}" target="_blank" rel="noopener noreferrer">Catatan rilis${icon("external")}</a>` : ""}
+        </div>
+      </div>
+    </details>
+  </div>`;
 }

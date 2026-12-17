@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- **Compact utility frontend:** rebuild Home around one status/action and expandable access, game-readiness, and release details. Use simple lists, concise Indonesian labels, live installation progress, and light/dark/system themes with bundled Manrope typography. Keep all providers, UID draft/Apply/Restore, maintenance, diagnostics, and app updates behind the existing permission and ownership gates.
-- **Android navigation and keyboard:** keep tabs above system navigation when switching gestures/three-button modes without restarting the app; reveal the focused UID field above the keyboard without manual scrolling. Match system-bar contrast to the resolved app theme and open release notes in an external browser.
+- **Illustrated frontend:** explore a day or night seascape on Home. Check translation progress, expand Access, Game or Release, and open Studio UID or Maintenance from illustrated shortcuts instead of bottom tabs. Bundled Fraunces and Plus Jakarta Sans work offline. Permission, installation and file ownership checks are unchanged.
+- **Android navigation and keyboard:** keep controls clear of system navigation when switching gesture and three-button modes. Match system bars to the app theme, reveal the UID input above the keyboard and open release notes in an external browser.
 
 ## 1.1.0
 
