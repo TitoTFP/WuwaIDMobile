@@ -61,13 +61,13 @@ export function renderProgress(label: string, progress: Progress | null): string
     ${progress ? `<div class="progress-track" role="progressbar" aria-label="Progres operasi berkas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.percent}"><span class="progress-fill" style="transform: scaleX(${progress.percent / 100})"></span></div>` : ""}</div>`;
 }
 
-export function uidValidation(state: UiState): string {
+export function uidValidation(state: UiState) {
+  const error = state.uidDraft.length ? uidTextError(state.uidDraft) : "";
   const draft = state.uidDraft.trim();
-  if (!state.uidDraft.length) return "";
-  const error = uidTextError(state.uidDraft);
-  if (error) return error === "Masukkan teks UID kustom." ? "Isi teks selain spasi." : error;
-  if (draft && draft === (state.dashboard.uid.custom ?? state.dashboard.uid.original)) return "Teks ini sudah aktif di game.";
-  return "";
+  const unchanged = draft && draft === (state.dashboard.uid.custom ?? state.dashboard.uid.original);
+  const message = error === "Masukkan teks UID kustom." ? "Isi teks selain spasi."
+    : error || (unchanged ? "Teks ini sudah aktif di game." : "");
+  return { message, invalid: !!error };
 }
 
 export function renderCustomize(state: UiState): string {
@@ -100,9 +100,9 @@ export function renderCustomize(state: UiState): string {
         <span id="uid-count">${state.uidDraft.length}/${UID_MAX_LENGTH}</span>
       </div>
       <input id="uid-input" name="customUid" type="text" maxlength="${UID_MAX_LENGTH}" value="${esc(state.uidDraft)}"
-        placeholder="Rover Indonesia" autocomplete="off" spellcheck="false" aria-invalid="${!!validation}"
+        placeholder="Rover Indonesia" autocomplete="off" spellcheck="false" aria-invalid="${validation.invalid}"
         aria-describedby="uid-count uid-validation" ${state.busy ? "disabled" : ""}/>
-      <p class="field-error" id="uid-validation" aria-live="polite">${esc(validation)}</p>
+      <p class="field-error" id="uid-validation" aria-live="polite">${esc(validation.message)}</p>
       ${!status.ready ? `<div class="notice"><strong>${esc(status.label)}</strong>
         ${status.detail ? `<p class="uid-gate">${esc(status.detail)}</p>` : ""}${next}</div>` : ""}
       <button class="btn btn-primary" id="apply-uid" type="submit" ${canApply ? "" : "disabled"}>${icon("check")}Terapkan UID</button>

@@ -298,6 +298,12 @@ it("updates only the draft preview and explains whitespace or unchanged UID inpu
   go("customize");
   await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>("#uid-input")?.disabled).toBe(false));
   const input = document.querySelector<HTMLInputElement>("#uid-input")!;
+  expect(input.getAttribute("aria-invalid")).toBe("false");
+  input.value = "Existing";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(input.getAttribute("aria-invalid")).toBe("false");
+  expect(document.querySelector("#uid-validation")!.textContent).toContain("sudah aktif");
+  expect(document.querySelector<HTMLButtonElement>("#apply-uid")!.disabled).toBe(true);
   input.value = "   ";
   input.dispatchEvent(new Event("input", { bubbles: true }));
   expect(input.getAttribute("aria-invalid")).toBe("true");

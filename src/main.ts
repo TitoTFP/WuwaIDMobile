@@ -556,8 +556,8 @@ app.addEventListener("input", (event) => {
   app.querySelector<HTMLElement>("#uid-preview")!.textContent =
     draft || (d.checks.storage.status === "ready" ? d.uid.custom ?? d.uid.original : "Belum diperiksa");
   const validation = uidValidation(state);
-  input.setAttribute("aria-invalid", String(!!validation));
-  app.querySelector<HTMLElement>("#uid-validation")!.textContent = validation;
+  input.setAttribute("aria-invalid", String(validation.invalid));
+  app.querySelector<HTMLElement>("#uid-validation")!.textContent = validation.message;
   app.querySelector<HTMLButtonElement>("#apply-uid")!.disabled =
     state.busy ||
     !d.uidAvailable ||

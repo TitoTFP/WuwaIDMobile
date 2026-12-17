@@ -265,7 +265,7 @@ footer { text-align: center; font-size: .73rem; margin: 26px 0 0; line-height: 1
 .app-nav [data-section="home"] .icon { transform: rotate(180deg); }
 
 /* Each summary occupies one column. The open panel uses the full width. */
-.ledger { display: flex; margin-top: 20px; }
+.ledger { display: flex; align-items: flex-start; margin-top: 20px; }
 .ledger details {
   min-width: 0;
   flex: 1;
@@ -370,6 +370,7 @@ input, select {
 }
 input::placeholder { color: var(--muted); }
 input[aria-invalid="true"] { border-color: var(--danger); }
+#uid-input[aria-invalid="false"] + #uid-validation { color: var(--muted); }
 .uid-info { margin-top: 22px; }
 .notice, .error-banner, .update-notice {
   background: var(--surface);
