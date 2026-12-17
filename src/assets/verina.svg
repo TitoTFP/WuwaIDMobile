@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 302">
+  <title>Verina di antara bunga-bunga</title>
+  <defs>
+    <linearGradient id="paper" x1=".2" x2=".4" y2="1">
+      <stop stop-color="#dbf5da"/><stop offset=".55" stop-color="#a4e3d3"/><stop offset="1" stop-color="#52bba9"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".1" y2="1">
+      <stop stop-color="#fffdd2"/><stop offset=".53" stop-color="#ffdf88"/><stop offset="1" stop-color="#d59748"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2=".7" y2="1">
+      <stop stop-color="#ebf76a"/><stop offset="1" stop-color="#89b738"/>
+    </linearGradient>
+    <linearGradient id="iris" x2="0" y2="1">
+      <stop stop-color="#374c36"/><stop offset=".56" stop-color="#44995e"/><stop offset="1" stop-color="#ecf494"/>
+    </linearGradient>
+    <g id="eye">
+      <ellipse rx="21" ry="23" fill="#fffdf5"/>
+      <ellipse rx="17" ry="21" fill="url(#iris)" stroke="#624537" stroke-width="2.6"/>
+      <ellipse cy="-4" rx="8" ry="12" fill="#2e4638"/>
+      <path fill="#5b332b" d="M-30-22L-20-17L-22-24L-13-21Q10-31 23-4Q-4-29-20 1L-30-12L-23-10Z"/>
+      <circle cx="-6" cy="-8" r="6" fill="#fff"/>
+      <circle cx="-11" cy="6" r="2.5" fill="#f9ffbd"/>
+      <path fill="#fff" d="M6 4L8 10L14 12L8 14L6 20L4 14L-2 12L4 10Z"/>
+    </g>
+    <g id="petal">
+      <path fill="#fffef2" stroke="#597750" stroke-width="2" d="M0 0Q-16-15 1-31Q17-8 0 0Z"/>
+      <path fill="#c6df4d" d="M0 0Q-8-10 0-17Q9-4 0 0Z"/>
+    </g>
+    <g id="flower">
+      <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(72)"/>
+      <use xlink:href="#petal" transform="rotate(144)"/><use xlink:href="#petal" transform="rotate(216)"/>
+      <use xlink:href="#petal" transform="rotate(288)"/><circle r="5" fill="#e8b946"/>
+    </g>
+    <path id="glint" fill="#fffccb" d="M0-19Q1 0 12 0Q1 1 0 19Q-1 1-12 0Q-1 0 0-19"/>
+    <path id="frond" d="M0 0Q-24-7-21-48Q6-32 0 0" fill="#2e7d69"/>
+  </defs>
+  <path fill="url(#paper)" d="M0 0H480V302H0Z"/>
+  <circle cx="375" cy="164" r="136" fill="#f4f6bf"/>
+  <circle cx="375" cy="164" r="144" fill="none" stroke="#fffad4" stroke-width="2"/>
+  <circle cx="375" cy="164" r="156" fill="none" stroke="#fffad4" stroke-width="3" stroke-dasharray="1 6"/>
+  <use xlink:href="#glint" x="195" y="146"/><use xlink:href="#glint" x="445" y="47"/>
+  <use xlink:href="#glint" transform="translate(130 192) scale(.6)"/>
+
+  <g transform="translate(72 58) scale(.85)">
+    <!-- Cascading curls -->
+    <g stroke="#886032" stroke-width="3.5" stroke-linejoin="round">
+      <path fill="url(#gold)" d="M306 122C233 144 284 228 174 229Q202 251 242 236L205 260Q275 270 335 237L424 272Q481 267 500 240Q454 238 470 168Q462 103 412 83Z"/>
+      <path fill="#d6a152" stroke="none" d="M295 154Q314 237 236 251Q288 223 276 182ZM452 158Q432 223 475 239Q437 234 410 218Z"/>
+      <path fill="url(#gold)" d="M412 126C453 151 490 103 449 96Q464 115 432 103C456 78 434 60 413 79L389 81ZM307 119Q275 92 260 131L271 132C227 157 252 194 303 174Z"/>
+      <path fill="none" stroke-width="2" stroke="#c9943b" d="M402 111Q450 146 462 116M287 122Q275 166 252 153M302 190Q284 254 239 255"/>
+    </g>
+
+    <!-- Collar -->
+    <path fill="#ffddbb" stroke="#935344" stroke-width="3" d="M331 216H389V236Q449 242 454 296H277Q280 253 339 236Z"/>
+    <path fill="#23534a" d="M329 223Q365 236 390 222L391 238Q361 250 330 237Z"/>
+    <path fill="#185350" stroke="#214237" stroke-width="4" d="M267 282L283 246L309 216L345 246L367 263L419 219L443 243L469 285Z"/>
+    <path fill="#fffef6" stroke="#568555" stroke-width="3" d="M280 246L307 212Q316 237 371 265L331 275L301 248ZM370 264L409 226L439 238L404 270Z"/>
+    <path fill="url(#leaf)" d="M307 254L345 270L382 263L361 279Z"/>
+    <use xlink:href="#flower" transform="translate(404 261) rotate(33) scale(.92)"/>
+
+    <!-- Portrait -->
+    <g transform="rotate(6 360 167)">
+      <path fill="#ffe4cc" stroke="#925339" stroke-width="3.5" d="M284 147Q289 98 362 95Q430 96 441 153Q474 179 430 199Q407 237 353 238Q300 232 284 190Z"/>
+      <path fill="#ffbb98" d="M287 152L308 145L330 150L323 138L358 149L350 131L390 147L411 136L433 166L438 129L318 98Z"/>
+      <use xlink:href="#eye" transform="translate(319 176) scale(.92)"/>
+      <use xlink:href="#eye" transform="translate(394 174) scale(-1 1)"/>
+      <g fill="#ff9b87">
+        <ellipse cx="307" cy="202" rx="12" ry="5"/><ellipse cx="406" cy="200" rx="13" ry="5"/>
+      </g>
+      <path d="M342 207Q357 220 373 205" fill="none" stroke="#a24c3c" stroke-width="3.4" stroke-linecap="round"/>
+      <path fill="#fff" d="M350 204L365 203L357 206Z"/>
+
+      <!-- Fringe and sprout headband -->
+      <g stroke="#866032" stroke-width="3.5" stroke-linejoin="round">
+        <path fill="url(#gold)" d="M277 132Q293 60 353 61Q436 47 457 127Q463 145 476 136Q469 162 442 159Q444 198 405 201Q427 184 418 153Q402 153 400 130Q396 146 378 148Q387 134 373 122Q370 146 337 136Q320 151 306 139L292 153Q278 186 305 195Q270 199 266 161Q250 159 244 138Q266 150 277 132Z"/>
+        <path fill="#d59e4d" stroke="none" d="M268 155L292 141L278 158L282 181Q268 174 268 155ZM431 153L441 163L422 189L426 169L409 142Z"/>
+        <path fill="none" stroke="#bf803d" stroke-width="2.5" d="M300 116Q300 140 283 148M323 98Q312 117 333 138M347 93Q353 119 369 112Q360 132 338 123M403 107Q415 147 435 142"/>
+        <path fill="#fffef2" stroke="none" d="M312 101L321 87L319 101L309 116ZM337 91L349 84L367 94L348 93L337 104ZM392 92Q428 100 442 131L428 125L430 133L410 111L411 120Z"/>
+        <path fill="url(#leaf)" stroke="#778138" d="M279 121Q300 52 356 52Q407 48 435 96Q355 52 279 121Z"/>
+        <path fill="#fffef2" stroke="#7f8742" d="M279 121Q291 81 335 60L343 78Q308 87 279 121Z"/>
+        <path fill="url(#leaf)" stroke="#6d7937" d="M338 75Q286 76 286 40C286 3 331 14 338 75Z"/>
+        <path fill="#fffef4" stroke="#6d7937" d="M339 74Q318 3 366 2C412 5 394 53 339 74Z"/>
+        <path stroke="none" fill="#bdda39" d="M346 24Q366-4 384 20Q388 32 377 37Q376 24 366 29Q366 15 346 24M356 36Q365 30 366 41Q358 48 356 36"/>
+        <path stroke="none" fill="#95b039" d="M304 43Q330 53 336 73Q316 68 304 43Z"/>
+      </g>
+      <use xlink:href="#flower" transform="translate(444 180) rotate(25) scale(.95)"/>
+    </g>
+
+    <!-- Garden -->
+    <use xlink:href="#frond" transform="translate(208 263) rotate(-34) scale(1.4)"/>
+    <use xlink:href="#frond" transform="translate(224 267) rotate(53) scale(1.2)"/>
+    <use xlink:href="#flower" transform="translate(194 215) scale(.9)"/>
+    <use xlink:href="#flower" transform="translate(240 249) rotate(-25) scale(.65)"/>
+  </g>
+
+  <path fill="#145765" d="M0 259C125 215 269 337 480 257V302H0Z"/>
+  <g fill="none" stroke="#ecffc2" stroke-width="2">
+    <path id="wave" d="M0 246C137 200 292 330 480 250"/>
+    <use xlink:href="#wave" y="10"/><use xlink:href="#wave" y="20"/><use xlink:href="#wave" y="30"/>
+  </g>
+  <use xlink:href="#glint" x="155" y="252"/><use xlink:href="#glint" x="453" y="262"/>
+</svg>
