@@ -200,6 +200,11 @@ class GameStoragePlugin(private val activity: Activity) : Plugin(activity) {
           "https://github.com/fahrez182/AxManager/releases"))
       }
       "open_store" -> runOnUi(invoke) { openStore() }
+      "open_release" -> runOnUi(invoke) {
+        activity.startActivity(Intent(Intent.ACTION_VIEW,
+          Uri.parse("https://github.com/TitoTFP/WuwaID/releases/latest"))
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      }
       else -> invoke.reject("Unsupported app control action")
     }
   }

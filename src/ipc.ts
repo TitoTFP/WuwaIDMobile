@@ -71,6 +71,9 @@ async function uiTrace(requestId: number, event: "busy_start" | "busy_end" | "re
 
 export const api = {
   mode: native ? "native" as const : "mock" as const,
+  setTheme: (theme: "light" | "dark") => native
+    ? command<void>("wuwa_set_theme", { dark: theme === "dark" })
+    : Promise.resolve(),
   async beginBusy() {
     const startedUs = recording ? Math.round(performance.now() * 1000) : undefined;
     await ready;
@@ -108,7 +111,7 @@ export const api = {
       diagnosticHistory.record(`diagnostics:${action}`, result.message ?? "Ekspor gagal.", [activeUid]);
     return result;
   },
-  openSetup: (target: "game" | "shizuku" | "axmanager") =>
+  openSetup: (target: "game" | "shizuku" | "axmanager" | "release") =>
     command<void>("wuwa_open_setup", { target }),
   appUpdate(action: "status" | "check" | "download" | "install", onProgress?: (progress: Progress) => void): Promise<AppUpdateStatus> {
     if (!native) return Promise.resolve({

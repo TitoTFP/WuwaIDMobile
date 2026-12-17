@@ -159,6 +159,17 @@ export interface UiState {
 export const CONTENT_VERSION = "3.7.0-R2";
 export const UID_MAX_LENGTH = 32;
 
+// Mirror Rust uid::validate_text, including characters that HTML's single-line
+// input does not remove. Validate the raw draft before trimming it.
+export function uidTextError(value: string): string {
+  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u.test(value))
+    return "Teks UID tidak boleh memuat karakter kontrol atau pemisah baris.";
+  const text = value.trim();
+  if (!text) return "Masukkan teks UID kustom.";
+  if (text.length > UID_MAX_LENGTH) return `Teks UID maksimal ${UID_MAX_LENGTH} karakter.`;
+  return "";
+}
+
 export function compatibleGameVersion(d: Dashboard, version: string): boolean {
   if (d.mode === "mock") return version === "3.7.0";
   return (

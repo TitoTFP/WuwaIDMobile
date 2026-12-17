@@ -1,6 +1,7 @@
 #[cfg(target_os = "android")]
 mod android;
 mod app_update;
+mod appearance;
 mod diagnostics;
 mod native;
 mod pak;
@@ -17,6 +18,7 @@ pub fn run() {
             native::wuwa_access_status,
             native::wuwa_run,
             native::wuwa_open_setup,
+            appearance::wuwa_set_theme,
             diagnostics::wuwa_diagnostics,
             diagnostics::wuwa_export_diagnostics,
             native::wuwa_trace_enabled,
@@ -26,6 +28,7 @@ pub fn run() {
     #[cfg(target_os = "android")]
     let builder = builder
         .plugin(android::init())
+        .plugin(appearance::init())
         .plugin(app_update::init())
         .plugin(diagnostics::init());
     builder

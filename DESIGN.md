@@ -1,87 +1,84 @@
 ---
 name: WuwaID Mobile
-description: Antarmuka tugas dengan hierarki ala denah transit.
+description: Pendamping terjemahan Wuthering Waves dengan panorama laut siang dan malam.
 colors:
-  canvas: "#edf3f1"
-  surface: "#fbfdfa"
-  ink: "#142f32"
-  muted: "#4c6362"
-  line: "#cadbd5"
-  accent: "#146356"
-  on-accent: "#fff"
-  board: "#123239"
-  board-ink: "#f3faf6"
-  signal: "#b9ebd1"
-  dark-canvas: "#0d1c20"
-  dark-surface: "#122529"
-  dark-ink: "#edf7f3"
-  dark-accent: "#ade2ca"
+  canvas: "#fbf6e9"
+  surface: "#fffdf6"
+  ink: "#123b46"
+  muted: "#4d676a"
+  accent: "#075a5e"
+  accent-soft: "#e0eee5"
+  on-accent: "#fff8e5"
+  metal: "#a85524"
+  danger: "#a02a26"
+  dark-canvas: "#102338"
+  dark-surface: "#19334b"
+  dark-ink: "#fff4dc"
+  dark-muted: "#bbcdd5"
+  dark-accent: "#ffce82"
+  dark-accent-soft: "#27445b"
+  dark-on-accent: "#102338"
+  dark-metal: "#ffc372"
+  dark-danger: "#ff9e8d"
 typography:
-  display:
-    fontFamily: "system-ui, sans-serif"
-    fontSize: "2.625rem"
-    fontWeight: 720
-    lineHeight: 1.08
-    letterSpacing: "-0.038em"
-  title:
-    fontSize: "1.0625rem"
-    fontWeight: 690
-    lineHeight: 1.3
+  heading:
+    fontFamily: "Fraunces, Georgia, serif"
+    fontSize: "36px"
+    fontWeight: 620
+    lineHeight: 1.12
+    letterSpacing: "-0.045em"
   body:
-    fontFamily: "system-ui, sans-serif"
-    fontSize: "1rem"
-    lineHeight: 1.55
+    fontFamily: "Plus Jakarta Sans, sans-serif"
+    fontSize: "14.4px"
+    fontWeight: 500
+    lineHeight: 1.5
+  action:
+    fontFamily: "Plus Jakarta Sans, sans-serif"
+    fontSize: "16px"
+    fontWeight: 700
+    lineHeight: 1.5
 rounded:
-  control: "0.5rem"
-  panel: "0.875rem"
+  control: "14px"
+  action: "18px"
+  destination: "20px"
+  illustration: "22px"
 spacing:
-  xs: "0.5rem"
-  sm: "0.75rem"
-  md: "1rem"
-  lg: "1.5rem"
-  xl: "2rem"
+  small: "8px"
+  gap: "12px"
+  section: "20px"
 components:
   button-primary:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
-    rounded: "{rounded.control}"
-    height: "2.75rem"
-    padding: "0.625rem 0.875rem"
-  panel:
+    typography: "{typography.action}"
+    rounded: "{rounded.action}"
+  input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
-    padding: "{spacing.lg}"
+    rounded: "{rounded.control}"
 ---
 
-## Overview
+# WuwaID Mobile
 
-Ambil disiplin denah transit, bukan tampilannya secara harfiah: posisi status tetap dan tindakan berikutnya jelas. [Stylesheet](src/styles.css) adalah sumber implementasi.
+## Beranda
 
-## Colors
+Paus melintas di atas perahu. Langit di belakang logo bersambung dengan bilah status Android. Di bawah ombak, judul bahasa, status dan tombol utama membentuk satu kolom. Saat operasi berlangsung, progres menggantikan status dan tombol. Persentase hanya muncul dari peristiwa operasi berkas.
 
-Papan nila laut memberi bobot pada status terjemahan dan UID aktif. Mint mengarahkan tindakan utama dan pilihan aktif. Gunakan kuning atau merah hanya untuk status yang memerlukan perhatian. Warna tidak menggantikan ikon dan teks.
+Akses, Game dan Rilis berjejer di bawah tombol. Satu detail terbuka selebar kolom; membuka detail lain menutup yang pertama. Pilihan metode dan permintaan izin tetap tindakan terpisah. Status, versi dan pesan kesalahan menggunakan teks, bukan warna saja.
 
-## Typography
+## Navigasi dan halaman tujuan
 
-Gunakan sans bawaan tanpa unduhan font. Judul Beranda dan judul tab memakai skala yang sama di ponsel (2rem). Angka versi, UID, dan progres memakai angka tabular.
+Dua ilustrasi menggantikan tab bawah. Burung kertas muncul kembali sebagai latar pratinjau Studio UID, kompas sebagai latar status Perawatan. Isi kedua halaman dimulai dengan tautan kembali ke Beranda dan diakhiri dengan pintasan ke halaman lainnya.
 
-## Layout
+- **Studio UID:** pisahkan draf, nilai aktif dan nilai bawaan. Jaga posisi kursor, batas 32 unit UTF-16 dan visibilitas input saat keyboard muncul.
+- **Perawatan:** letakkan periksa, perbaiki, migrasi atau pulihkan sesuai kondisi berkas. Penghapusan perlu konfirmasi. Diagnostik dan pembaruan aplikasi berada di bawah tindakan berkas.
 
-Rel navigasi menjadi dock bawah di bawah 48rem. Papan Beranda membagi tugas dan kesiapan mulai 56rem; panel lanjutan, UID, dan Perawatan memakai dua kolom mulai 62rem. Kontrol sentuh minimal 44px. Sisakan ruang untuk dock dan inset perangkat.
+## Ilustrasi dan huruf
 
-## Elevation & Depth
+Panorama siang dan malam, burung kertas dan kompas digambar khusus untuk aplikasi dari bentuk vektor dan tekstur cetak. Empat WebP di `src/assets` disertai catatan asal. Terang memakai langit hijau laut, kertas krem dan tinta tua. Gelap mengganti matahari dengan bulan dan memakai aksen emas di atas biru malam. Pilihan Sistem mengikuti perangkat.
 
-Papan dan panel dibedakan lewat warna bidang, garis, dan ruang. Bayangan netral hanya untuk dialog dan toast. Transisi singkat menandai perubahan status dan ditiadakan saat reduced motion aktif.
+Fraunces menandai judul, nama tujuan dan pratinjau. Plus Jakarta Sans dipakai untuk tindakan, status dan isi. Keduanya dibundel sebagai WOFF2 variabel; lisensi SIL OFL ikut dalam build melalui `public/licenses`.
 
-## Components
+## Ukuran dan gerak
 
-- **Pemeriksaan kesiapan:** simpul berurutan untuk game, akses, dan file; bedakan gagal diperiksa dari belum diperiksa. Rel tetap di tempat saat status berubah.
-- **Tindakan:** satu tombol utama per tugas, tindakan sekunder bergaris, dan tombol bahaya hanya untuk penghapusan. Fokus keyboard harus terlihat.
-- **UID:** tampilkan nilai aktif dan bawaan terpisah dari draf. Editor memakai label yang tetap terlihat dan penghitung batas.
-- **Perawatan:** gunakan baris pemulihan, diagnostik, dan penghapusan; simpan rincian teknis dalam disclosure.
-
-## Do's and Don'ts
-
-- Pertahankan kontras teks pada kedua tema dan uji label Indonesia pada lebar sempit.
-- Jangan tampilkan persentase sebelum operasi melaporkan progres atau gunakan warna saja untuk status.
+Di ponsel, bentang laut berada di atas konten. Pada lebar mulai 900 px atau lanskap mulai 720 px, panorama tetap di kiri sementara kolom kerja di kanan bergulir. Kontrol mengikuti inset sistem dan keyboard. Animasi pembukaan dan progres mengikuti preferensi pengurangan gerak. Fokus keyboard memakai garis kontras yang tidak mengubah tata letak.

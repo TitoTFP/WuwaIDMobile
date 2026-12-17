@@ -102,6 +102,11 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci
 
+      - name: Prefer public Maven Central mirror
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cp .github/gradle-mirror.init.gradle "$HOME/.gradle/init.d/wuwa-maven-mirror.gradle"
+
       - name: Build Android debug APK
         run: npm run tauri android build -- --debug --apk --target aarch64
 

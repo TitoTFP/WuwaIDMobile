@@ -7,7 +7,7 @@ import type { AccessSnapshot, BootstrapSnapshot, Dashboard, InspectionSnapshot, 
 const backend = vi.hoisted(() => ({
   bootstrap: vi.fn(), release: vi.fn(), inspect: vi.fn(),
   accessStatus: vi.fn(), run: vi.fn(), openSetup: vi.fn(),
-  beginBusy: vi.fn(), endBusy: vi.fn(),
+  beginBusy: vi.fn(), endBusy: vi.fn(), setTheme: vi.fn(),
   progress: undefined as ((progress: Progress) => void) | undefined,
   updating: false,
   updaterChanged: undefined as (() => void) | undefined,
@@ -26,6 +26,7 @@ vi.mock("../src/app-update", () => ({
 let truth: Dashboard;
 let windowEvents: MockInstance<Window["addEventListener"]>;
 let documentEvents: MockInstance<Document["addEventListener"]>;
+let systemAppearance: { matches: boolean; changed?: () => void };
 
 function bootstrap(): BootstrapSnapshot {
   return { mode: "native", platformSupported: true, uidAvailable: true,
@@ -89,12 +90,18 @@ beforeEach(() => {
   backend.inspect.mockImplementation(async () => inspection());
   backend.beginBusy.mockResolvedValue(undefined);
   backend.endBusy.mockResolvedValue(undefined);
+  backend.setTheme.mockResolvedValue(undefined);
   backend.openSetup.mockResolvedValue(undefined);
-  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {} }));
+  systemAppearance = { matches: true };
+  vi.stubGlobal("matchMedia", () => Object.assign(systemAppearance, {
+    addEventListener: (_event: string, listener: () => void) => { systemAppearance.changed = listener; },
+  }));
   vi.stubGlobal("scrollTo", () => {});
+  vi.stubGlobal("scrollBy", vi.fn());
   Object.defineProperty(HTMLElement.prototype, "getAnimations", { configurable: true, value: () => [] });
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: () => {} });
   document.documentElement.dataset.themePreference = "system";
+  document.head.innerHTML = '<meta name="theme-color" content="#101b30">';
   document.body.innerHTML = `<div id="app"></div><div id="toast" hidden></div><dialog id="confirm-dialog"><p></p><button id="cancel-uninstall"></button><button id="confirm-uninstall"></button></dialog>`;
 });
 
@@ -105,6 +112,47 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it("keeps native system bars aligned with explicit themes and system theme changes", async () => {
+  await mount();
+  expect(backend.setTheme).toHaveBeenLastCalledWith("dark");
+  click('[data-theme-choice="light"]');
+  expect(backend.setTheme).toHaveBeenLastCalledWith("light");
+  systemAppearance.matches = false;
+  systemAppearance.changed!();
+  expect(document.documentElement.dataset.theme).toBe("light");
+  click('[data-theme-choice="dark"]');
+  expect(backend.setTheme).toHaveBeenLastCalledWith("dark");
+  click('[data-theme-choice="system"]');
+  expect(backend.setTheme).toHaveBeenLastCalledWith("light");
+  systemAppearance.matches = true;
+  systemAppearance.changed!();
+  expect(backend.setTheme).toHaveBeenLastCalledWith("dark");
+  expect(document.documentElement.dataset.theme).toBe("dark");
+});
+
+it("reveals a focused UID field when an old Android WebView does not resize for the keyboard", async () => {
+  await mount();
+  await idle();
+  go("customize");
+  await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>("#uid-input")?.disabled).toBe(false));
+  const input = document.querySelector<HTMLInputElement>("#uid-input")!;
+  input.focus();
+  const bounds = vi.spyOn(input, "getBoundingClientRect");
+  bounds.mockReturnValue({ top: 600, bottom: 652 } as DOMRect);
+  window.dispatchEvent(new CustomEvent("wuwa-insets", {
+    detail: { keyboardHeight: 338, visibleHeight: 578 },
+  }));
+  expect(window.scrollBy).toHaveBeenLastCalledWith(0, 94);
+  bounds.mockReturnValue({ top: 450, bottom: 502 } as DOMRect);
+  window.dispatchEvent(new CustomEvent("wuwa-insets", {
+    detail: { keyboardHeight: 338, visibleHeight: 578 },
+  }));
+  window.dispatchEvent(new CustomEvent("wuwa-insets", {
+    detail: { keyboardHeight: 0, visibleHeight: 915 },
+  }));
+  expect(window.scrollBy).toHaveBeenCalledTimes(1);
 });
 
 it("renders navigation immediately and keeps release, bootstrap, and passive access independent", async () => {
@@ -125,17 +173,82 @@ it("renders navigation immediately and keeps release, bootstrap, and passive acc
   expect(backend.run).not.toHaveBeenCalled();
   local.resolve(bootstrap());
   await vi.waitFor(() => expect(backend.accessStatus).toHaveBeenCalledTimes(1));
-  expect(document.querySelector<HTMLButtonElement>('.device-card [data-action="refresh"]')!.disabled).toBe(true);
+  expect(document.querySelector<HTMLButtonElement>('#readiness-details [data-action="refresh"]')!.disabled).toBe(true);
   expect(document.querySelector('[data-action="setup-axmanager"]')).toBeNull();
   permission.resolve(access());
   await idle();
-  expect(document.querySelector<HTMLButtonElement>('.package-actions [data-action="refresh"]')!.disabled).toBe(false);
+  expect(document.querySelector<HTMLButtonElement>('#translation-board [data-action="refresh"]')!.disabled).toBe(false);
   expect(backend.beginBusy).not.toHaveBeenCalled();
   expect(backend.inspect).not.toHaveBeenCalled();
   remote.reject(new Error("GitHub offline"));
   await vi.waitFor(() => expect(document.body.textContent).toContain("GitHub offline"));
   expect(document.querySelector<HTMLButtonElement>('[data-action="use_root"]')!.disabled).toBe(false);
   expect(backend.run).not.toHaveBeenCalled();
+});
+
+it("updates nested Home file progress without replacing focused controls or details", async () => {
+  await mount();
+  await idle();
+  go("customize");
+  await vi.waitFor(() => expect(backend.inspect).toHaveBeenCalledTimes(1));
+  go("home");
+  const installing = Promise.withResolvers<OperationResult>();
+  backend.run.mockReturnValueOnce(installing.promise);
+  document.querySelector<HTMLDetailsElement>("#release-panel")!.open = true;
+  click('#translation-board [data-action="install"]');
+  await vi.waitFor(() => expect(backend.run).toHaveBeenCalledWith("install", undefined));
+  document.querySelector<HTMLElement>("#release-title")!.focus();
+  backend.progress?.({ percent: 37, label: "Menyalin paket" });
+  expect(document.querySelectorAll(".progress-card")).toHaveLength(1);
+  expect(document.querySelector('#translation-board [role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("37");
+  backend.progress?.({ percent: 64, label: "Memeriksa hasil" });
+  expect(document.querySelector('#translation-board [role="status"]')?.textContent).toBe("Memeriksa hasil");
+  expect(document.querySelector('#translation-board [role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("64");
+  expect(document.activeElement?.id).toBe("release-title");
+  expect(document.querySelector<HTMLDetailsElement>("#release-panel")!.open).toBe(true);
+  installing.resolve({ kind: "inspection", snapshot: inspection(), release: null });
+  await idle();
+});
+
+it("does not offer the Android release launcher on unsupported native platforms", async () => {
+  backend.bootstrap.mockResolvedValueOnce({ ...bootstrap(), platformSupported: false });
+  await mount();
+  await vi.waitFor(() => expect(document.querySelector('[data-action="release-notes"]')).not.toBeNull());
+  expect(document.querySelector<HTMLButtonElement>('[data-action="release-notes"]')!.disabled).toBe(true);
+  click('[data-action="release-notes"]');
+  expect(backend.openSetup).not.toHaveBeenCalled();
+  expect(document.querySelector(".error-banner")).toBeNull();
+});
+
+it("opens native release notes outside the WebView without granting storage access", async () => {
+  await mount();
+  await idle();
+  expect(document.querySelector('#release-panel a[target="_blank"]')).toBeNull();
+  click('[data-action="release-notes"]');
+  await vi.waitFor(() => expect(backend.openSetup).toHaveBeenCalledWith("release"));
+  await idle();
+  expect(backend.run).not.toHaveBeenCalled();
+  expect(backend.inspect).not.toHaveBeenCalled();
+});
+
+it("opens access on demand and preserves expanded details through status refreshes", async () => {
+  truth.access.granted = false;
+  await mount();
+  await idle();
+  expect(document.querySelector<HTMLDetailsElement>("#access-setup")!.open).toBe(false);
+  click('#translation-board [data-action="access-setup"]');
+  await vi.waitFor(() => expect(document.querySelector<HTMLDetailsElement>("#access-setup")!.open).toBe(true));
+  expect(document.activeElement?.id).toBe("access-setup");
+  expect(backend.run).not.toHaveBeenCalled();
+  document.querySelector<HTMLDetailsElement>("#release-panel")!.open = true;
+  truth.access.granted = true;
+  click('#access-setup [data-action="check-access"]');
+  await vi.waitFor(() => expect(backend.accessStatus).toHaveBeenCalledTimes(2));
+  await idle();
+  expect(document.querySelector<HTMLDetailsElement>("#access-setup")!.open).toBe(true);
+  expect(document.querySelector<HTMLDetailsElement>("#release-panel")!.open).toBe(true);
+  expect(document.querySelector<HTMLButtonElement>('#translation-board [data-action="refresh"]')!.disabled).toBe(false);
+  expect(backend.inspect).not.toHaveBeenCalled();
 });
 
 it("inspects only on demand, preserves edited UID drafts, and keeps offline removal available", async () => {
@@ -162,10 +275,12 @@ it("inspects only on demand, preserves edited UID drafts, and keeps offline remo
   const input = document.querySelector<HTMLInputElement>("#uid-input")!;
   input.value = "My draft";
   input.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(document.querySelector("#uid-preview")!.textContent).toBe("My draft");
+  expect(document.querySelector("#uid-active")!.textContent).toBe("Existing");
   go("home");
   const rescan = Promise.withResolvers<InspectionSnapshot>();
   backend.inspect.mockReturnValueOnce(rescan.promise);
-  click('[aria-label="Periksa ulang perangkat"]');
+  click('#readiness-details [data-action="refresh"]');
   await vi.waitFor(() => expect(backend.inspect).toHaveBeenCalledTimes(2));
   go("customize");
   truth.uid.custom = "Changed outside";
@@ -174,6 +289,49 @@ it("inspects only on demand, preserves edited UID drafts, and keeps offline remo
   expect(document.querySelector<HTMLInputElement>("#uid-input")!.value).toBe("My draft");
   expect(document.querySelector<HTMLButtonElement>("#apply-uid")!.disabled).toBe(true);
   expect(backend.release).toHaveBeenCalledTimes(1);
+});
+
+it("updates only the draft preview and explains whitespace or unchanged UID input", async () => {
+  truth.uid.custom = "Existing";
+  await mount();
+  await idle();
+  go("customize");
+  await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>("#uid-input")?.disabled).toBe(false));
+  const input = document.querySelector<HTMLInputElement>("#uid-input")!;
+  expect(input.getAttribute("aria-invalid")).toBe("false");
+  input.value = "Existing";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(input.getAttribute("aria-invalid")).toBe("false");
+  expect(document.querySelector("#uid-validation")!.textContent).toContain("sudah aktif");
+  expect(document.querySelector<HTMLButtonElement>("#apply-uid")!.disabled).toBe(true);
+  input.value = "   ";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  expect(document.querySelector("#uid-validation")!.textContent).toContain("spasi");
+  expect(document.querySelector("#uid-preview")!.textContent).toBe("Existing");
+  input.value = "<Rover>";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(input.getAttribute("aria-invalid")).toBe("false");
+  expect(document.querySelector("#uid-preview")!.textContent).toBe("<Rover>");
+  expect(document.querySelector("#uid-preview rover")).toBeNull();
+  expect(document.querySelector("#uid-active")!.textContent).toBe("Existing");
+  expect(backend.run).not.toHaveBeenCalled();
+  input.value = "Rover\u2028Solaris";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  expect(document.querySelector("#uid-validation")!.textContent).toContain("pemisah baris");
+  expect(document.querySelector<HTMLButtonElement>("#apply-uid")!.disabled).toBe(true);
+});
+
+it("allows retrying failed bootstrap without enabling file operations", async () => {
+  backend.bootstrap.mockRejectedValueOnce(new Error("Device unavailable"));
+  await mount();
+  await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('[data-action="bootstrap"]')?.disabled).toBe(false));
+  expect(document.querySelector('[data-action="install"]')).toBeNull();
+  click('[data-action="bootstrap"]');
+  await idle();
+  expect(backend.bootstrap).toHaveBeenCalledTimes(2);
+  expect(backend.run).not.toHaveBeenCalled();
 });
 
 it("keeps failed inspections unknown, blocks stale mutations, and retries only explicitly", async () => {
@@ -187,11 +345,11 @@ it("keeps failed inspections unknown, blocks stale mutations, and retries only e
   await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('[data-action="uninstall"]')?.disabled).toBe(false));
   go("home");
   backend.inspect.mockRejectedValueOnce(new Error("Storage unavailable"));
-  click('[aria-label="Periksa ulang perangkat"]');
+  click('#readiness-details [data-action="refresh"]');
   await vi.waitFor(() => expect(document.querySelector(".error-banner")?.textContent).toContain("Storage unavailable"));
   await idle();
   expect(document.querySelector('[aria-label="Metode akses"] + .access-details')?.textContent).toContain("Terhubung");
-  const failedStep = document.querySelector('[aria-current="step"]')?.textContent;
+  const failedStep = document.querySelector('.readiness-row.danger')?.textContent;
   expect(failedStep).toContain("File game");
   expect(failedStep).toContain("Gagal diperiksa");
   go("tools");
@@ -230,9 +388,9 @@ it("coalesces navigation during busy tracing and timestamps only completed stora
   await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>("#uid-input")?.disabled).toBe(false));
   expect(backend.inspect).toHaveBeenCalledTimes(1);
   go("home");
-  expect(document.querySelector<HTMLButtonElement>('.package-actions [data-action="release"]')!.disabled).toBe(true);
+  expect(document.querySelector<HTMLButtonElement>('#translation-board [data-action="release"]')!.disabled).toBe(true);
   remote.resolve({ ...truth.release! });
-  await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('.package-actions [data-action="install"]')?.disabled).toBe(false));
+  await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('#translation-board [data-action="install"]')?.disabled).toBe(false));
   go("tools");
   const checkedAt = Array.from(document.querySelectorAll(".technical-details .info-row"))
     .find((row) => row.querySelector("dt")?.textContent === "Diperiksa")!.querySelector("dd")!.textContent;
@@ -356,4 +514,59 @@ it("retries bootstrap independently and keeps provider switches silent and guard
   click('[data-action="access-setup"]');
   await vi.waitFor(() => expect(document.activeElement?.id).toBe("access-setup"));
   expect(backend.inspect).not.toHaveBeenCalled();
+});
+
+it("opens only the selected Home detail and leaves permission and file checks explicit", async () => {
+  await mount();
+  await idle();
+  const opened = () => [...document.querySelectorAll(".ledger details[open]")].map(item => item.id);
+  click("#readiness-title");
+  expect(opened()).toEqual(["readiness-details"]);
+  click("#release-title");
+  expect(opened()).toEqual(["release-panel"]);
+  click("#access-title");
+  expect(opened()).toEqual(["access-setup"]);
+  click("#access-title");
+  expect(opened()).toEqual([]);
+  expect(backend.run).not.toHaveBeenCalled();
+  expect(backend.inspect).not.toHaveBeenCalled();
+});
+
+it("closes the theme selector on Escape, outside focus and selection without changing pages", async () => {
+  await mount();
+  await idle();
+  const appearance = document.querySelector<HTMLDetailsElement>(".appearance")!;
+  const summary = appearance.querySelector("summary")!;
+  summary.click();
+  expect(appearance.open).toBe(true);
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  expect(appearance.open).toBe(false);
+  expect(document.activeElement).toBe(summary);
+  summary.click();
+  document.querySelector<HTMLElement>("#access-title")!.focus();
+  expect(appearance.open).toBe(false);
+  summary.click();
+  click('[data-theme-choice="dark"]');
+  expect(appearance.open).toBe(false);
+  expect(document.querySelector('[data-theme-choice="dark"]')?.getAttribute("aria-pressed")).toBe("true");
+  expect(document.querySelector("#app")?.getAttribute("data-page")).toBe("home");
+});
+
+it("keeps the UID draft across both illustrated destinations and the return to Home", async () => {
+  await mount();
+  await idle();
+  go("customize");
+  await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>("#uid-input")?.disabled).toBe(false));
+  const input = document.querySelector<HTMLInputElement>("#uid-input")!;
+  input.value = "Rover Indonesia";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  go("tools");
+  expect(document.querySelector("#app")?.getAttribute("data-page")).toBe("tools");
+  go("home");
+  expect(document.querySelector("#translation-board")).not.toBeNull();
+  go("customize");
+  expect(document.querySelector("#uid-preview")?.textContent).toBe("Rover Indonesia");
+  expect(document.querySelector('[aria-current="page"]')?.textContent).toBe("Studio UID");
+  expect(backend.inspect).toHaveBeenCalledTimes(1);
+  expect(backend.run).not.toHaveBeenCalled();
 });

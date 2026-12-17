@@ -47,6 +47,7 @@ impl<R: Runtime> MobileBridge<R> {
                 | "open_shizuku"
                 | "open_axmanager"
                 | "open_store"
+                | "open_release"
         ) {
             return Err("Unsupported app control action".into());
         }

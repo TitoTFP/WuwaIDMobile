@@ -4,18 +4,18 @@ target: src/main.ts
 
 # Antarmuka WuwaID Mobile
 
-Mode: Operate. Berlaku untuk Beranda, Kustomisasi, dan Perawatan di WebView Tauri serta simulasi browser.
+Mode: Operate. WebView Tauri dan simulasi browser.
 
 ## Direction contract
 
-**THESIS:** Denah kesiapan menggantikan deretan kartu berprioritas sama. Pengguna melihat hambatan pertama dan satu tindakan untuk melewatinya.
+**THESIS:** Beranda seperti halaman buku bergambar. Dua ilustrasi menjadi navigasi, bukan bilah tab.
 
-**OWN-WORLD:** Nila laut `#123239`, kertas dingin `#edf3f1`, permukaan `#fbfdfa`, tinta `#142f32`, dan aksen hijau `#146356`. Huruf sans bawaan perangkat, angka versi tabular, garis penghubung seperti rambu transit. Dari papan keberangkatan: urutan tetap meski status berubah. Dari denah metro: simpul memberi status, bukan dekorasi.
+**OWN-WORLD:** Paus, perahu dan kepulauan di atas kertas krem atau biru malam. Fraunces untuk judul, Plus Jakarta Sans untuk kontrol.
 
-**STORY:** Bedakan game ditemukan, akses terhubung, dan file sudah diperiksa. Status berubah berdasarkan hasil pemeriksaan; progres memakai angka dari operasi. UID aktif tidak mengikuti draf. Syarat migrasi, pemulihan, dan penghapusan tidak berubah.
+**STORY:** Status terjemahan menentukan tindakan. Akses, Game, dan Rilis membuka detail seperlunya. Burung kertas menandai Studio UID, kompas menandai Perawatan.
 
-**FIRST VIEWPORT:** Brand, navigasi, dan tema di rel desktop; di ponsel, brand dan tema di header dengan navigasi di bawah. Papan Beranda menempatkan Bahasa Indonesia dan tindakan di kiri/atas, dengan tiga simpul kesiapan di kanan/bawah. Rilis dan metode akses tersedia setelahnya.
+**FIRST VIEWPORT:** Pada 390 × 844, panorama di atas judul bahasa, status, tombol, tiga ringkasan dan dua tujuan. Pada layar lebar panorama di kiri, tindakan di kanan.
 
-**FORM:** Denah stasiun komuter, kandidat 5, seed:fd90d3dc8c6c3ff2. Code-led.
+**FORM:** Komposisi ilustrasi orisinal; seed: none (unavailable). Tata letak dirancang dari nol tanpa acuan antarmuka lama.
 
 **FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

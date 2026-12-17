@@ -523,6 +523,7 @@ pub async fn wuwa_open_setup(app: AppHandle, target: String) -> PakResult<()> {
                 "game" => "open_store",
                 "shizuku" => "open_shizuku",
                 "axmanager" => "open_axmanager",
+                "release" => "open_release",
                 _ => return Err("Target pengaturan tidak dikenal.".into()),
             };
             bridge(&app).control(action)
