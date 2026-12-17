@@ -1,0 +1,26 @@
+// CI runners intermittently receive Maven Central HTTP 429 responses. Prefer
+// Google's public Central mirror without replacing Google/JitPack/plugin repos.
+def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def preferCentralMirror = { RepositoryHandler repos ->
+    if (!repos.findByName('WuwaMavenCentralMirror')) {
+        def mirror = repos.maven { name = 'WuwaMavenCentralMirror'; url = centralMirror }
+        repos.remove(mirror)
+        repos.addFirst(mirror)
+    }
+}
+
+settingsEvaluated { settings ->
+    def plugins = settings.pluginManagement.repositories
+    if (plugins.isEmpty()) plugins.gradlePluginPortal()
+    preferCentralMirror(plugins)
+}
+
+allprojects {
+    preferCentralMirror(buildscript.repositories)
+    afterEvaluate {
+        if (!repositories.isEmpty()) preferCentralMirror(repositories)
+        tasks.withType(Test).configureEach {
+            systemProperty 'robolectric.dependency.repo.url', centralMirror
+        }
+    }
+}
