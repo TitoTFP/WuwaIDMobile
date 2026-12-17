@@ -445,6 +445,8 @@ app.addEventListener("click", async (event) => {
     }
   } else if (action === "bootstrap") {
     void loadBootstrap();
+  } else if (action === "release-notes") {
+    await execute(() => api.openSetup("release"), "Membuka catatan rilis…", { showProgress: false });
   } else if (action === "release") {
     if (!state.busy && !appUpdateBusy()) void loadRelease();
   } else if (action === "check-access") {

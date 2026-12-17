@@ -153,6 +153,7 @@ resonansi, bidang miring, atau hero berwarna. Ikon SVG garis konsisten 16–21 p
   fokus terlihat dan disabled tetap dapat dibedakan.
 - **Disclosure:** label, nilai ringkas opsional, chevron. Summary dapat dioperasikan
   dengan keyboard; aksi yang memerlukan akses membuka bagian yang tepat.
+  Catatan rilis Android dibuka di browser sistem, bukan menggantikan WebView aplikasi.
 - **Progres:** satu label, persentase aktual, track 4 px. Menunggu izin tidak
   menampilkan persentase palsu. Reduced motion menonaktifkan transisi.
 - **UID:** input, penghitung, validasi, pratinjau, nilai aktif/bawaan,

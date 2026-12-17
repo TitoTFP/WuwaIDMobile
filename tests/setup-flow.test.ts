@@ -210,6 +210,17 @@ it("updates nested Home file progress without replacing focused controls or deta
   await idle();
 });
 
+it("opens native release notes outside the WebView without granting storage access", async () => {
+  await mount();
+  await idle();
+  expect(document.querySelector('#release-panel a[target="_blank"]')).toBeNull();
+  click('[data-action="release-notes"]');
+  await vi.waitFor(() => expect(backend.openSetup).toHaveBeenCalledWith("release"));
+  await idle();
+  expect(backend.run).not.toHaveBeenCalled();
+  expect(backend.inspect).not.toHaveBeenCalled();
+});
+
 it("opens access on demand and preserves expanded details through status refreshes", async () => {
   truth.access.granted = false;
   await mount();
