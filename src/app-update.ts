@@ -75,6 +75,8 @@ export async function handleAppUpdate(action: string | undefined, gameBusy: bool
 
 export function renderAppUpdate(gameBusy: boolean, details: boolean): string {
   if (!details && !status?.availableVersion && !appUpdateBusy()) return "";
+  if (!details && status?.availableVersion && !appUpdateBusy() && !failure)
+    return `<button type="button" id="app-update" class="update-notice" data-section="tools">${icon("download")}<span>Pembaruan aplikasi ${esc(status.availableVersion)} tersedia</span>${icon("chevron")}</button>`;
   const busy = gameBusy || !!pending;
   const version = status?.availableVersion;
   const supported = status?.supported !== false;
@@ -87,14 +89,14 @@ export function renderAppUpdate(gameBusy: boolean, details: boolean): string {
       <div class="app-update-copy">
         <h2 id="app-update-title">Pembaruan aplikasi</h2>
         <div role="status">
-          ${status?.currentVersion ? `<p class="muted">Terpasang ${esc(status.currentVersion)}${status.currentVersionCode !== null ? ` · kode ${status.currentVersionCode}` : ""}</p>` : ""}
+          ${status?.currentVersion ? `<p class="muted">Terpasang ${esc(status.currentVersion)}</p>` : ""}
           ${version ? `<p><strong>${esc(version)} tersedia${size ? ` · ${size}` : ""}</strong></p>` : ""}
           ${message ? `<p class="muted">${esc(message)}</p>` : ""}
         </div>
         ${failure ? `<p class="app-update-error" role="alert">${esc(failure)}</p>` : ""}
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-secondary" data-action="app-update-check" ${busy || !supported ? "disabled" : ""}>${icon("refresh")} Periksa pembaruan</button>
+        <button type="button" class="btn btn-secondary" data-action="app-update-check" ${busy || !supported ? "disabled" : ""}>${icon("refresh")} Periksa</button>
         ${supported && version ? `<button type="button" class="btn btn-primary" data-action="${status?.ready ? "app-update-install" : "app-update-download"}" ${busy ? "disabled" : ""}>${icon(status?.ready ? "external" : "download")} ${status?.ready ? "Pasang pembaruan" : "Unduh APK"}</button>` : ""}
       </div>
     </div>

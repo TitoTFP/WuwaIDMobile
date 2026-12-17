@@ -162,10 +162,9 @@ document.addEventListener("visibilitychange", () => {
 });
 const navigation: { id: Section; label: string; icon: string }[] = [
   { id: "home", label: "Beranda", icon: "home" },
-  { id: "customize", label: "Studio UID", icon: "id" },
+  { id: "customize", label: "UID", icon: "id" },
   { id: "tools", label: "Perawatan", icon: "tools" },
 ];
-const logo = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1"/><path d="M3 17h6l3-7 4 13 4-16 3 10h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 type ThemePreference = "light" | "dark" | "system";
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 let themePreference = document.documentElement.dataset.themePreference as ThemePreference;
@@ -185,7 +184,7 @@ function applyTheme() {
     // Window chrome failure must not block the chosen WebView theme or game UI.
   });
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content =
-    theme === "dark" ? "#101b30" : "#f4f6fb";
+    theme === "dark" ? "#18191b" : "#ffffff";
   app.querySelectorAll<HTMLButtonElement>("[data-theme-choice]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.themeChoice === themePreference));
   });
@@ -222,7 +221,7 @@ function notify(message: string) {
 
 function renderShell() {
   app.innerHTML = `<header class="app-header">
-    <a class="brand" href="#main-content" aria-label="WuwaID Mobile, Beranda"><span class="brand-symbol">${logo}</span><span>Wuwa<span class="brand-id">ID</span><small>Mobile</small></span></a>
+    <a class="brand" href="#main-content" aria-label="WuwaID Mobile, Beranda">WuwaID<small>Mobile</small></a>
     <nav class="app-nav" aria-label="Navigasi utama">${navigation.map((item) => `<button type="button" data-section="${item.id}">${icon(item.icon)}<span>${item.label}</span></button>`).join("")}</nav>
     <div class="appearance">${renderThemeControl()}</div>
   </header>
@@ -239,12 +238,12 @@ function render() {
   const active = document.activeElement as HTMLElement | null;
   const focused = sameSection && content.contains(active) ? active : null;
   const focusAction = focused?.dataset.action;
-  const scopeId = focused?.closest("section[id]")?.id;
+  const scopeId = focused?.closest("section[id], details[id]")?.id;
   const accessSelectorFocused = focused?.classList.contains("access-methods");
   const uidSelection = focused instanceof HTMLInputElement && focused.id === "uid-input"
     ? { start: focused.selectionStart, end: focused.selectionEnd, direction: focused.selectionDirection }
     : null;
-  const detailsOpen = sameSection && !!content.querySelector(".technical-details[open]");
+  const openDetails = sameSection ? [...content.querySelectorAll<HTMLDetailsElement>("details[open][id]")].map(details => details.id) : [];
   const previousMethod = content.querySelector<HTMLElement>("#access-setup")?.dataset.accessMethod;
   const nextMethod = state.dashboard.access.method;
   if (!sameSection) {
@@ -256,15 +255,15 @@ function render() {
   content.innerHTML = `
     ${error ? `<div class="error-banner" role="alert">${icon("alert")}<div><strong>Operasi tidak selesai</strong><p>${esc(error)}</p></div><button type="button" class="icon-btn" data-action="dismiss-error" aria-label="Tutup pesan">${icon("close")}</button></div>` : ""}
     ${section !== "home" && state.dashboard.checks.bootstrap.status === "error" ? `<div class="error-banner" role="alert">${icon("alert")}<div><strong>Gagal memuat perangkat</strong><p>${esc(state.dashboard.checks.bootstrap.error ?? "")}</p></div><button type="button" class="btn btn-secondary" data-action="bootstrap">Coba lagi</button></div>` : ""}
-    ${state.busy && showBusyProgress ? renderProgress(busyLabel, fileProgress ? state.progress : null) : ""}
-    ${section === "home" ? renderHome(panelState, state.busy || appUpdateBusy()) : section === "customize" ? renderCustomize(panelState) : renderTools(panelState)}
+    ${section !== "home" && state.busy && showBusyProgress ? renderProgress(busyLabel, fileProgress ? state.progress : null) : ""}
+    ${section === "home" ? renderHome(panelState, state.busy || appUpdateBusy(), state.busy && showBusyProgress ? { label: busyLabel, progress: fileProgress ? state.progress : null } : null) : section === "customize" ? renderCustomize(panelState) : renderTools(panelState)}
     ${renderAppUpdate(panelState.busy, section === "tools")}`;
   renderedSection = section;
   const nextAccess = content.querySelector<HTMLElement>("#access-setup");
   if (sameSection && previousMethod && previousMethod !== nextMethod)
     nextAccess?.classList.add("access-changed");
-  if (detailsOpen) {
-    const details = content.querySelector<HTMLDetailsElement>(".technical-details");
+  for (const id of openDetails) {
+    const details = document.getElementById(id) as HTMLDetailsElement | null;
     if (details) details.open = true;
   }
 
@@ -429,7 +428,8 @@ app.addEventListener("click", async (event) => {
       inspectionRequested = false;
       render();
     }
-    const setup = app.querySelector<HTMLElement>("#access-setup");
+    const setup = app.querySelector<HTMLDetailsElement>("#access-setup");
+    if (setup) setup.open = true;
     setup?.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "start" });
     setup?.focus({ preventScroll: true });
   } else if (action === "tools") {

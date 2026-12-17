@@ -1,13 +1,8 @@
-import { ACCESS_LABELS, accessReadiness, checkLabel, compatibleGameVersion, readiness, type UiState } from "./model";
-import { renderAccess } from "./panels";
-import { escapeHtml as esc, icon, statusBadge, type StatusTone } from "./ui";
+import { accessReadiness, checkLabel, compatibleGameVersion, readiness, type Progress, type UiState } from "./model";
+import { renderAccess, renderProgress } from "./panels";
+import { escapeHtml as esc, icon, type StatusTone } from "./ui";
 
-// Geometric resonance motif, authored for WuwaID; no remote artwork or requests.
-export function resonance(className = ""): string {
-  return `<svg class="resonance ${className}" viewBox="0 0 360 360" fill="none" aria-hidden="true"><circle cx="180" cy="180" r="142"/><circle cx="180" cy="180" r="111"/><path d="M180 14v52m0 228v52M14 180h52m228 0h52M62 62l35 35m166 166 35 35M62 298l35-35M263 97l35-35"/><path class="orbit-signal" d="M70 180h54l19-41 25 85 28-125 24 81h70"/><circle class="orbit-core" cx="180" cy="38" r="5"/></svg>`;
-}
-
-export function renderHome(state: UiState, bootstrapBusy = false): string {
+export function renderHome(state: UiState, bootstrapBusy = false, operation: { label: string; progress: Progress | null } | null = null): string {
   const { dashboard: d, busy } = state;
   const status = readiness(d);
   const access = accessReadiness(d);
@@ -37,32 +32,39 @@ export function renderHome(state: UiState, bootstrapBusy = false): string {
         : `${d.game.packageName.includes("samsung") ? "Galaxy Store" : "Global"} / ${d.game.version || "Versi tidak diketahui"}${gameMismatch ? " — tidak didukung" : ""}`,
       tone: bootstrap.status === "error" ? "danger" : bootstrap.status !== "ready" || !d.platformSupported ? "neutral" : d.game.installed && !gameMismatch ? "good" : "warning" },
     { title: "Akses file", symbol: "shield", value: bootstrap.status !== "ready" ? checkLabel(bootstrap)
-      : !d.platformSupported ? "Perlu Android" : access.ready ? `${ACCESS_LABELS[d.access.method]} terhubung` : access.label,
+      : !d.platformSupported ? "Perlu Android" : access.ready ? "Terhubung" : access.label,
       tone: access.ready ? "good" : d.checks.access.status === "error" ? "danger" : d.checks.access.status === "ready" && d.platformSupported ? "warning" : "neutral" },
     { title: "File game", symbol: "box", value: !d.platformSupported && bootstrap.status === "ready" ? "Perlu Android" : !checked ? checkLabel(storage)
       : !d.resource.ready ? "Selesaikan unduhan resource" : fileMismatch ? `Versi ${d.resource.version} tidak cocok` : `Siap / ${d.resource.version}`,
       tone: checked ? d.resource.ready && !fileMismatch ? "good" : "warning" : storage.status === "error" ? "danger" : "neutral" },
   ];
-  const detail = status.detail && primary?.action !== "access-setup" ? status.detail : "";
   const primaryDisabled = primary?.action === "bootstrap" ? bootstrapBusy
     : busy || (primary?.action === "release" && release.status === "loading");
-  return `<header class="page-heading home-heading"><div><h1>Perjalananmu, bahasamu.</h1><p>Teman menjelajah Solaris-3.</p></div><span class="heading-emblem" aria-hidden="true">${icon("game")}</span></header>
-    <section id="translation-board" class="translation-hero" tabindex="-1" aria-labelledby="translation-title">
-      ${resonance()}
-      <div class="hero-copy"><p class="game-name">Wuthering Waves</p><h2 id="translation-title">Cerita yang sama.<br>Lebih terasa dekat.</h2><p class="hero-description">Terjemahan Bahasa Indonesia,<br>langsung di dalam game.</p>
-        <div class="hero-action">${primary ? `<button type="button" class="btn btn-primary" data-action="${primary.action}" ${primaryDisabled ? "disabled" : ""}>${icon(primary.symbol)}${primary.label}</button>` : `<span role="status">${esc(status.label)}</span>`}
-        ${d.patch.installed && status.ready && primary?.action === "launch_game" ? `<button class="hero-reinstall" type="button" data-action="install" ${busy ? "disabled" : ""}>Pasang ulang</button>` : ""}</div>
-      </div>
-      <div class="hero-foot"><span class="language-label">${icon("translate")} Bahasa Indonesia</span><span>${esc(checked && d.patch.installed ? d.patch.version : d.release?.tag ?? "Rilis WuwaID")}</span></div>
+  return `<header class="page-heading"><h1>Terjemahan</h1><p>Wuthering Waves dalam Bahasa Indonesia</p></header>
+    <section id="translation-board" class="translation-summary" tabindex="-1" aria-labelledby="translation-title">
+      ${operation ? `<h2 id="translation-title" class="sr-only">Progres operasi</h2>${renderProgress(operation.label, operation.progress)}` : `
+      <div class="translation-state"><span class="state-icon ${status.ready ? "good" : "neutral"}">${icon(status.ready ? "check" : "info")}</span><div><h2 id="translation-title" role="status">${esc(status.label)}</h2>
+        ${status.detail ? `<p class="status-detail">${esc(status.detail)}</p>` : ""}
+        ${checked && d.patch.installed ? `<p class="installed-version">${esc(d.patch.version)}</p>` : ""}</div></div>`}
+      ${primary ? `<button type="button" class="btn btn-primary primary-action" data-action="${primary.action}" ${primaryDisabled ? "disabled" : ""}>${icon(primary.symbol)}${primary.label}</button>` : ""}
     </section>
-    <div class="home-columns"><div class="home-primary">
-      <section class="readiness-section" aria-labelledby="readiness-title"><div class="section-heading"><h2 id="readiness-title">Sebelum bermain</h2>${d.platformSupported && bootstrap.status === "ready" && primary?.action !== "refresh" ? `<button class="text-button" type="button" data-action="refresh" ${busy ? "disabled" : ""}>${icon("refresh")} Periksa ulang</button>` : ""}</div>
-        <div class="readiness-list">${rows.map(row => `<div class="readiness-row ${row.tone}"><span class="readiness-icon">${icon(row.symbol)}</span><div><h3>${row.title}</h3><p>${esc(row.value)}</p></div><span class="readiness-result" aria-label="${row.tone === "good" ? "Siap" : row.tone === "neutral" ? "Belum diketahui" : "Perlu perhatian"}">${icon(row.tone === "good" ? "check" : row.tone === "neutral" ? "pending" : "alert")}</span></div>`).join("")}</div>
-        <div class="installation-status" role="status">${statusBadge(status.label, status.ready ? "good" : "neutral")}${detail ? `<p>${esc(detail)}</p>` : ""}</div>
-      </section>
+    <div class="home-list">
       ${renderAccess(state)}
-    </div><aside class="home-secondary">
-      <section id="release-panel" class="release-panel" aria-labelledby="release-title"><div class="section-heading"><h2 id="release-title">Paket terjemahan</h2>${icon("box")}</div><dl class="package-facts"><div><dt>Rilis terbaru</dt><dd>${esc(d.release?.tag ?? checkLabel(release))}</dd></div><div><dt>Versi game</dt><dd>${d.release ? esc(`${d.release.gameVersion.split(".").slice(0, 2).join(".")}.x`) : "Belum diketahui"}</dd></div>${checked && d.patch.installed ? `<div><dt>Terpasang</dt><dd>${esc(d.patch.version)}</dd></div>` : ""}</dl>${release.status === "error" ? `<p class="field-error">${esc(release.error ?? "Rilis gagal dimuat.")}</p>` : ""}<button type="button" class="text-button" data-action="release" ${busy || release.status === "loading" ? "disabled" : ""}>${icon("refresh")} Periksa rilis</button></section>
-      <div class="quick-links"><button type="button" data-section="customize">${icon("id")}<span><strong>Buat ciri khasmu</strong><span>Sesuaikan tampilan UID</span></span>${icon("arrow")}</button><button type="button" data-section="tools">${icon("tools")}<span><strong>Butuh perbaikan?</strong><span>Perawatan & diagnostik</span></span>${icon("arrow")}</button></div>
-    </aside></div>`;
+      <details id="readiness-details" class="list-disclosure" tabindex="-1">
+        <summary id="readiness-title"><span class="summary-label">${icon("game")}Kesiapan game</span>${icon("chevron")}</summary>
+        <div class="disclosure-body"><div class="readiness-list">${rows.map(row => `<div class="readiness-row ${row.tone}"><span class="readiness-icon">${icon(row.symbol)}</span><div><h3>${row.title}</h3><p>${esc(row.value)}</p></div><span class="readiness-result" aria-label="${row.tone === "good" ? "Siap" : row.tone === "neutral" ? "Belum diketahui" : "Perlu perhatian"}">${icon(row.tone === "good" ? "check" : row.tone === "neutral" ? "pending" : "alert")}</span></div>`).join("")}</div>
+        ${d.platformSupported && bootstrap.status === "ready" ? `<button class="text-button" type="button" data-action="refresh" ${busy ? "disabled" : ""}>${icon("refresh")}Periksa ulang</button>` : ""}</div>
+      </details>
+      <details id="release-panel" class="list-disclosure" tabindex="-1">
+        <summary id="release-title"><span class="summary-label">${icon("box")}Rilis terjemahan</span><span class="summary-value">${esc(d.release?.tag ?? checkLabel(release))}</span>${icon("chevron")}</summary>
+        <div class="disclosure-body"><dl class="info-list">
+          <div class="info-row"><dt>Terbaru</dt><dd>${esc(d.release?.tag ?? checkLabel(release))}</dd></div>
+          <div class="info-row"><dt>Untuk game</dt><dd>${d.release ? esc(`${d.release.gameVersion.split(".").slice(0, 2).join(".")}.x`) : "Belum diketahui"}</dd></div>
+          ${checked && d.patch.installed ? `<div class="info-row"><dt>Terpasang</dt><dd>${esc(d.patch.version)}</dd></div>` : ""}
+        </dl>
+        ${release.status === "error" ? `<p class="field-error">${esc(release.error ?? "Rilis gagal dimuat.")}</p>` : ""}
+        <div class="actions"><button type="button" class="text-button" data-action="release" ${busy || release.status === "loading" ? "disabled" : ""}>${icon("refresh")}Periksa rilis</button>
+        ${d.release?.htmlUrl ? `<a class="text-button" href="${esc(d.release.htmlUrl)}" target="_blank" rel="noopener noreferrer">Catatan rilis${icon("external")}</a>` : ""}</div></div>
+      </details>
+    </div>`;
 }

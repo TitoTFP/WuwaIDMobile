@@ -8,14 +8,14 @@ Mode: Operate. Berlaku untuk Beranda, Kustomisasi, dan Perawatan di WebView Taur
 
 ## Direction contract
 
-**THESIS:** Denah kesiapan menggantikan deretan kartu berprioritas sama. Pengguna melihat hambatan pertama dan satu tindakan untuk melewatinya.
+**THESIS:** Utilitas ringkas: satu status dan satu tindakan utama, bukan hero promosi atau dashboard bertema.
 
-**OWN-WORLD:** Nila laut `#123239`, kertas dingin `#edf3f1`, permukaan `#fbfdfa`, tinta `#142f32`, dan aksen hijau `#146356`. Huruf sans bawaan perangkat, angka versi tabular, garis penghubung seperti rambu transit. Dari papan keberangkatan: urutan tetap meski status berubah. Dari denah metro: simpul memberi status, bukan dekorasi.
+**OWN-WORLD:** Putih `#ffffff`, grafit `#202124`, abu sekunder `#64676d`, biru aksi `#365fc5`, garis `#e6e7eb`. Gelap netral `#18191b`. Manrope lokal 13–24 px; daftar rata kiri, kontrol 48 px, tanpa orbit atau kartu bertumpuk. Pemain memakai aplikasi sebelum membuka game, dalam cahaya yang berubah; terang/gelap/sistem tetap tersedia.
 
-**STORY:** Bedakan game ditemukan, akses terhubung, dan file sudah diperiksa. Status berubah berdasarkan hasil pemeriksaan; progres memakai angka dari operasi. UID aktif tidak mengikuti draf. Syarat migrasi, pemulihan, dan penghapusan tidak berubah.
+**STORY:** Status utama menunjukkan hambatan pertama; tombol mengikuti kondisi. Detail akses, kesiapan, dan rilis dibuka sesuai kebutuhan dan tetap terbuka selama refresh. Progres menggantikan status saat operasi. UID aktif tidak mengikuti draf; izin dan kepemilikan berkas tetap eksplisit.
 
-**FIRST VIEWPORT:** Brand, navigasi, dan tema di rel desktop; di ponsel, brand dan tema di header dengan navigasi di bawah. Papan Beranda menempatkan Bahasa Indonesia dan tindakan di kiri/atas, dengan tiga simpul kesiapan di kanan/bawah. Rilis dan metode akses tersedia setelahnya.
+**FIRST VIEWPORT:** Header brand/tema, judul Terjemahan 22 px, status 20 px, tombol 48 px, lalu tiga baris detail. Konten satu kolom, maksimum 688 px. Navigasi bawah berlabel di ponsel, header horizontal di desktop. Tidak ada tagline atau ilustrasi besar.
 
-**FORM:** Denah stasiun komuter, kandidat 5, seed:fd90d3dc8c6c3ff2. Code-led.
+**FORM:** Code-led, seed: none (pinned). Tito: “Oke, kalau begitu terapkan sesuai rekomendasimu bagaimana. Oke kerjakan.” Rekomendasi yang disetujui: daftar Material Files, progres LocalSend, hierarki Linear, detail rilis terpisah seperti Obtainium tanpa tumpukan kartu.
 
 **FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

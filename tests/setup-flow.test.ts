@@ -173,17 +173,37 @@ it("renders navigation immediately and keeps release, bootstrap, and passive acc
   expect(backend.run).not.toHaveBeenCalled();
   local.resolve(bootstrap());
   await vi.waitFor(() => expect(backend.accessStatus).toHaveBeenCalledTimes(1));
-  expect(document.querySelector<HTMLButtonElement>('.readiness-section [data-action="refresh"]')!.disabled).toBe(true);
+  expect(document.querySelector<HTMLButtonElement>('#readiness-details [data-action="refresh"]')!.disabled).toBe(true);
   expect(document.querySelector('[data-action="setup-axmanager"]')).toBeNull();
   permission.resolve(access());
   await idle();
-  expect(document.querySelector<HTMLButtonElement>('.hero-action [data-action="refresh"]')!.disabled).toBe(false);
+  expect(document.querySelector<HTMLButtonElement>('#translation-board [data-action="refresh"]')!.disabled).toBe(false);
   expect(backend.beginBusy).not.toHaveBeenCalled();
   expect(backend.inspect).not.toHaveBeenCalled();
   remote.reject(new Error("GitHub offline"));
   await vi.waitFor(() => expect(document.body.textContent).toContain("GitHub offline"));
   expect(document.querySelector<HTMLButtonElement>('[data-action="use_root"]')!.disabled).toBe(false);
   expect(backend.run).not.toHaveBeenCalled();
+});
+
+it("opens access on demand and preserves expanded details through status refreshes", async () => {
+  truth.access.granted = false;
+  await mount();
+  await idle();
+  expect(document.querySelector<HTMLDetailsElement>("#access-setup")!.open).toBe(false);
+  click('#translation-board [data-action="access-setup"]');
+  await vi.waitFor(() => expect(document.querySelector<HTMLDetailsElement>("#access-setup")!.open).toBe(true));
+  expect(document.activeElement?.id).toBe("access-setup");
+  expect(backend.run).not.toHaveBeenCalled();
+  document.querySelector<HTMLDetailsElement>("#release-panel")!.open = true;
+  truth.access.granted = true;
+  click('#access-setup [data-action="check-access"]');
+  await vi.waitFor(() => expect(backend.accessStatus).toHaveBeenCalledTimes(2));
+  await idle();
+  expect(document.querySelector<HTMLDetailsElement>("#access-setup")!.open).toBe(true);
+  expect(document.querySelector<HTMLDetailsElement>("#release-panel")!.open).toBe(true);
+  expect(document.querySelector<HTMLButtonElement>('#translation-board [data-action="refresh"]')!.disabled).toBe(false);
+  expect(backend.inspect).not.toHaveBeenCalled();
 });
 
 it("inspects only on demand, preserves edited UID drafts, and keeps offline removal available", async () => {
@@ -215,7 +235,7 @@ it("inspects only on demand, preserves edited UID drafts, and keeps offline remo
   go("home");
   const rescan = Promise.withResolvers<InspectionSnapshot>();
   backend.inspect.mockReturnValueOnce(rescan.promise);
-  click('.readiness-section [data-action="refresh"]');
+  click('#readiness-details [data-action="refresh"]');
   await vi.waitFor(() => expect(backend.inspect).toHaveBeenCalledTimes(2));
   go("customize");
   truth.uid.custom = "Changed outside";
@@ -274,7 +294,7 @@ it("keeps failed inspections unknown, blocks stale mutations, and retries only e
   await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('[data-action="uninstall"]')?.disabled).toBe(false));
   go("home");
   backend.inspect.mockRejectedValueOnce(new Error("Storage unavailable"));
-  click('.readiness-section [data-action="refresh"]');
+  click('#readiness-details [data-action="refresh"]');
   await vi.waitFor(() => expect(document.querySelector(".error-banner")?.textContent).toContain("Storage unavailable"));
   await idle();
   expect(document.querySelector('[aria-label="Metode akses"] + .access-details')?.textContent).toContain("Terhubung");
@@ -317,9 +337,9 @@ it("coalesces navigation during busy tracing and timestamps only completed stora
   await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>("#uid-input")?.disabled).toBe(false));
   expect(backend.inspect).toHaveBeenCalledTimes(1);
   go("home");
-  expect(document.querySelector<HTMLButtonElement>('.hero-action [data-action="release"]')!.disabled).toBe(true);
+  expect(document.querySelector<HTMLButtonElement>('#translation-board [data-action="release"]')!.disabled).toBe(true);
   remote.resolve({ ...truth.release! });
-  await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('.hero-action [data-action="install"]')?.disabled).toBe(false));
+  await vi.waitFor(() => expect(document.querySelector<HTMLButtonElement>('#translation-board [data-action="install"]')?.disabled).toBe(false));
   go("tools");
   const checkedAt = Array.from(document.querySelectorAll(".technical-details .info-row"))
     .find((row) => row.querySelector("dt")?.textContent === "Diperiksa")!.querySelector("dd")!.textContent;

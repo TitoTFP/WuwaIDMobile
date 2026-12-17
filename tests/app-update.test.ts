@@ -37,7 +37,10 @@ describe("updater state presented to the user", () => {
     expect(updater.renderAppUpdate(false, false)).toBe("");
     check.resolve(available);
     await initialization;
-    expect(updater.renderAppUpdate(false, false)).not.toBe("");
+    const home = document.createElement("div");
+    home.innerHTML = updater.renderAppUpdate(false, false);
+    expect(home.querySelector('[data-section="tools"]')?.textContent).toContain("0.4.1");
+    expect(home.querySelector('[data-action="app-update-download"]')).toBeNull();
     expect(document.querySelector<HTMLButtonElement>("[data-action=app-update-download]")!.disabled).toBe(false);
   });
 
@@ -112,6 +115,7 @@ describe("updater state presented to the user", () => {
     await updater.handleAppUpdate("app-update-download", false);
     expect(updater.appUpdateBusy()).toBe(false);
     expect(document.querySelector("[role=alert]")!.textContent).toContain("Network interrupted");
+    expect(updater.renderAppUpdate(false, false)).toContain("Network interrupted");
     expect(document.querySelector<HTMLButtonElement>("[data-action=app-update-download]")!.disabled).toBe(false);
     transport.mockResolvedValue(cached);
     await updater.handleAppUpdate("app-update-download", false);
