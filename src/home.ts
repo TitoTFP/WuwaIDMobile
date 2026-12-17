@@ -64,7 +64,7 @@ export function renderHome(state: UiState, bootstrapBusy = false, operation: { l
         </dl>
         ${release.status === "error" ? `<p class="field-error">${esc(release.error ?? "Rilis gagal dimuat.")}</p>` : ""}
         <div class="actions"><button type="button" class="text-button" data-action="release" ${busy || release.status === "loading" ? "disabled" : ""}>${icon("refresh")}Periksa rilis</button>
-        ${d.release?.htmlUrl ? d.mode === "native" ? `<button type="button" class="text-button" data-action="release-notes" ${busy ? "disabled" : ""}>Catatan rilis${icon("external")}</button>` : `<a class="text-button" href="${esc(d.release.htmlUrl)}" target="_blank" rel="noopener noreferrer">Catatan rilis${icon("external")}</a>` : ""}</div></div>
+        ${d.release?.htmlUrl ? d.mode === "native" ? `<button type="button" class="text-button" data-action="release-notes" ${busy || !d.platformSupported ? "disabled" : ""}>Catatan rilis${icon("external")}</button>` : `<a class="text-button" href="${esc(d.release.htmlUrl)}" target="_blank" rel="noopener noreferrer">Catatan rilis${icon("external")}</a>` : ""}</div></div>
       </details>
     </div>`;
 }

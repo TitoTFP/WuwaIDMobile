@@ -210,6 +210,16 @@ it("updates nested Home file progress without replacing focused controls or deta
   await idle();
 });
 
+it("does not offer the Android release launcher on unsupported native platforms", async () => {
+  backend.bootstrap.mockResolvedValueOnce({ ...bootstrap(), platformSupported: false });
+  await mount();
+  await vi.waitFor(() => expect(document.querySelector('[data-action="release-notes"]')).not.toBeNull());
+  expect(document.querySelector<HTMLButtonElement>('[data-action="release-notes"]')!.disabled).toBe(true);
+  click('[data-action="release-notes"]');
+  expect(backend.openSetup).not.toHaveBeenCalled();
+  expect(document.querySelector(".error-banner")).toBeNull();
+});
+
 it("opens native release notes outside the WebView without granting storage access", async () => {
   await mount();
   await idle();
