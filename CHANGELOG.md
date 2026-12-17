@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- **Solaris frontend:** rebuild Home, access setup, UID Studio, Maintenance, navigation, and both themes with a new navy/gold identity and bundled Manrope typography. Add a live UID draft preview and inline validation while preserving installation gates, offline recovery/removal, diagnostics, and native updates.
+- **Compact utility frontend:** rebuild Home around one status/action and expandable access, game-readiness, and release details. Use simple lists, concise Indonesian labels, live installation progress, and light/dark/system themes with bundled Manrope typography. Keep all providers, UID draft/Apply/Restore, maintenance, diagnostics, and app updates behind the existing permission and ownership gates.
+- **Android navigation and keyboard:** keep tabs above system navigation when switching gestures/three-button modes without restarting the app; reveal the focused UID field above the keyboard without manual scrolling. Match system-bar contrast to the resolved app theme and open release notes in an external browser.
 
 ## 1.1.0
 
