@@ -147,6 +147,9 @@ h3 { font-size: .93rem; }
 [data-theme="light"] .appearance summary svg:last-child { display: none; }
 .theme-control {
   position: absolute;
+  display: grid;
+  width: max-content;
+  max-width: calc(100vw - var(--left) - var(--right) - 2 * var(--gutter));
   right: 0;
   top: calc(100% + 7px);
   padding: 6px;
