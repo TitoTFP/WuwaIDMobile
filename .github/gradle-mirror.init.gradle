@@ -19,8 +19,5 @@ allprojects {
     preferCentralMirror(buildscript.repositories)
     afterEvaluate {
         if (!repositories.isEmpty()) preferCentralMirror(repositories)
-        tasks.withType(Test).configureEach {
-            systemProperty 'robolectric.dependency.repo.url', centralMirror
-        }
     }
 }
