@@ -543,7 +543,7 @@ api.subscribeProgress((progress) => {
   if (state?.busy && fileProgress) {
     state.progress = progress;
     // Progress must not replace navigation, theme controls, or focused inputs.
-    const card = app.querySelector<HTMLElement>("#main-content > .progress-card");
+    const card = app.querySelector<HTMLElement>("#main-content .progress-card");
     if (!card) return;
     const track = card.querySelector<HTMLElement>(".progress-track");
     if (!track) {

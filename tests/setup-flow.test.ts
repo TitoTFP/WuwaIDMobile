@@ -186,6 +186,30 @@ it("renders navigation immediately and keeps release, bootstrap, and passive acc
   expect(backend.run).not.toHaveBeenCalled();
 });
 
+it("updates nested Home file progress without replacing focused controls or details", async () => {
+  await mount();
+  await idle();
+  go("customize");
+  await vi.waitFor(() => expect(backend.inspect).toHaveBeenCalledTimes(1));
+  go("home");
+  const installing = Promise.withResolvers<OperationResult>();
+  backend.run.mockReturnValueOnce(installing.promise);
+  document.querySelector<HTMLDetailsElement>("#release-panel")!.open = true;
+  click('#translation-board [data-action="install"]');
+  await vi.waitFor(() => expect(backend.run).toHaveBeenCalledWith("install", undefined));
+  document.querySelector<HTMLElement>("#release-title")!.focus();
+  backend.progress?.({ percent: 37, label: "Menyalin paket" });
+  expect(document.querySelectorAll(".progress-card")).toHaveLength(1);
+  expect(document.querySelector('#translation-board [role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("37");
+  backend.progress?.({ percent: 64, label: "Memeriksa hasil" });
+  expect(document.querySelector('#translation-board [role="status"]')?.textContent).toBe("Memeriksa hasil");
+  expect(document.querySelector('#translation-board [role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("64");
+  expect(document.activeElement?.id).toBe("release-title");
+  expect(document.querySelector<HTMLDetailsElement>("#release-panel")!.open).toBe(true);
+  installing.resolve({ kind: "inspection", snapshot: inspection(), release: null });
+  await idle();
+});
+
 it("opens access on demand and preserves expanded details through status refreshes", async () => {
   truth.access.granted = false;
   await mount();
