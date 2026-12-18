@@ -10,9 +10,9 @@ Mode: Operate. WebView Tauri dan simulasi browser.
 
 **THESIS:** Beranda seperti halaman buku bergambar. Dua ilustrasi menjadi navigasi, bukan bilah tab.
 
-**OWN-WORLD:** Jinhsi di teluk Jinzhou pada siang hari atau Shorekeeper di Black Shores pada malam hari. Fraunces untuk judul, Plus Jakarta Sans untuk kontrol.
+**OWN-WORLD:** Paus, perahu dan kepulauan di atas kertas krem atau biru malam. Fraunces untuk judul, Plus Jakarta Sans untuk kontrol.
 
-**STORY:** Status terjemahan menentukan tindakan. Akses, Game, dan Rilis membuka detail seperlunya. Encore menandai Studio UID, Verina menandai Perawatan.
+**STORY:** Status terjemahan menentukan tindakan. Akses, Game, dan Rilis membuka detail seperlunya. Burung kertas menandai Studio UID, kompas menandai Perawatan.
 
 **FIRST VIEWPORT:** Pada 390 × 844, panorama di atas judul bahasa, status, tombol, tiga ringkasan dan dua tujuan. Pada layar lebar panorama di kiri, tindakan di kanan.
 
