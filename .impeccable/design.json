@@ -29,9 +29,9 @@
     },
     {
       "name": "Tujuan", "kind": "nav",
-      "description": "Encore dan Verina muncul kembali pada halaman tujuan masing-masing.",
+      "description": "Burung kertas dan kompas muncul kembali pada halaman tujuan masing-masing.",
       "html": "<nav class='ds-nav' aria-label='Tujuan'><button>Studio UID</button><button>Perawatan</button></nav>",
-      "css": ".ds-nav{display:flex;gap:12px}.ds-nav button{flex:1;aspect-ratio:1.59;text-align:left;padding:14px;border:0;border-radius:20px;background:#ffe6bf url('src/assets/encore.svg') center/cover;color:#522527;font:650 18px/1.12 Fraunces,Georgia,serif}.ds-nav button+button{background:#c6e7d9 url('src/assets/verina.svg') center/cover;color:#113c40}"
+      "css": ".ds-nav{display:flex;gap:12px}.ds-nav button{flex:1;aspect-ratio:1.59;text-align:left;padding:14px;border:0;border-radius:20px;background:#ffe6bf url('src/assets/crane.webp') center/cover;color:#522527;font:650 18px/1.12 Fraunces,Georgia,serif}.ds-nav button+button{background:#c6e7d9 url('src/assets/compass.webp') center/cover;color:#113c40}"
     },
     {
       "name": "Teks UID", "kind": "input", "refersTo": "input",
@@ -42,7 +42,7 @@
   ],
   "narrative": {
     "northStar": "Buku bergambar di tepi laut",
-    "overview": "Panorama Jinhsi atau Shorekeeper mengantar ke tindakan penerjemahan. Encore dan Verina membuka Studio UID dan Perawatan.",
+    "overview": "Panorama paus mengantar ke tindakan penerjemahan. Burung kertas dan kompas membuka Studio UID dan Perawatan.",
     "keyCharacteristics": ["Ilustrasi siang dan malam", "Judul serif", "Navigasi bergambar", "Detail sesuai kebutuhan"],
     "rules": [{ "name": "Keterbacaan", "body": "Tempatkan teks di area ilustrasi yang tenang.", "section": "typography" }],
     "dos": ["Bedakan draf dan data aktif.", "Tampilkan syarat izin dan pesan kesalahan."],
