@@ -1,0 +1,18 @@
+[tools]
+node = "24.24.0"
+rust = { version = "1.100.1", targets = ["aarch64-linux-android"], components = "clippy,rustfmt" }
+java = "temurin-21.0.13.1+2.0.LTS"
+android-sdk = "24.0"
+
+[env]
+NDK_HOME = { value = "{{ env.ANDROID_HOME }}/ndk/27.3.13750724", tools = true }
+
+[tasks."setup:web"]
+description = "Install frontend dependencies from the lockfile"
+run = "npm ci"
+
+[tasks."setup:android"]
+description = "Install the Android SDK and NDK packages"
+depends = ["setup:web"]
+raw = true
+run = 'android sdk install --sdk "$ANDROID_HOME" platform-tools platforms/android-36 build-tools/36.0.0 ndk/27.3.13750724'
