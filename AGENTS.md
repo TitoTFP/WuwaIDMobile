@@ -29,7 +29,7 @@ flowchart LR
 - `src-tauri/src/` — Tauri command handlers and Rust domain logic; `src-tauri/src/pak/` holds PAK/release/storage workflows.
 - `src-tauri/gen/android/` — checked-in Android Gradle project, Kotlin plugins, and Android tests. It is project source, not disposable build output.
 - `tests/` — frontend Vitest tests. Rust tests live in `#[cfg(test)]` modules; Android host tests are under `src-tauri/gen/android/app/src/test/`.
-- `docs/` — Android development and performance-trace guidance. `reverse_engineer/` documents the reference APK and its protocols; consult it for compatibility contracts, not as runtime application source.
+- `docs/` — Android development and performance-trace guidance.
 
 ## Development Commands
 
@@ -81,7 +81,6 @@ For Android setup and release instructions, follow `docs/android.md`. Use the ex
 - Use Node.js 24 and npm (`npm ci`); the repository uses `package-lock.json`. Use stable Rust via rustup for native builds.
 - Android development uses JDK 17, Android SDK API 36, Build Tools 36.0.0, NDK 27.3.13750724, and the `aarch64-linux-android` Rust target. For Linux desktop dependencies, follow `.github/workflows/ci.yml`.
 - Keep the app version aligned across `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`. For releases, preserve the published application identifier and signing key and increment Android `versionCode`. Never commit signing credentials, `local.properties`, or keystores.
-- `reverse_engineer/tools/` contains APK-analysis/documentation helpers, not normal app build commands; some require ignored decompile output under `reverse_engineer/out/`.
 
 ## Testing & QA
 
