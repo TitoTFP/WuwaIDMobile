@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - **Illustrated frontend:** explore a day or night seascape on Home. Check translation progress, expand Access, Game or Release, and open Studio UID or Maintenance from illustrated shortcuts instead of bottom tabs. Bundled Fraunces and Plus Jakarta Sans work offline. Permission, installation and file ownership checks are unchanged.
 - **Android navigation and keyboard:** keep controls clear of system navigation when switching gesture and three-button modes. Match system bars to the app theme, reveal the UID input above the keyboard and open release notes in an external browser.
